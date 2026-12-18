@@ -5,182 +5,292 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JobDibs: see new jobs first, ranked by your chances</title>
 <meta name="description" content="JobDibs is a free, open-source job search tool that finds new jobs soon after they are posted, ranks them by your chance of an interview and prepares your application.">
-<meta name="theme-color" content="#100904">
+<meta name="theme-color" content="#051e38">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="nav">
-  <a class="mark" href="#top" aria-label="JobDibs, back to the top">JobDibs</a>
-  <nav aria-label="Main">
-    <ul>
-      <li><a href="#morning">How it works</a></li>
-      <li><a href="#paste">Paste a link</a></li>
-      <li><a href="#start">Setup</a></li>
-      <li><a href="https://github.com/madhurjyabharadwaj/jobdibs">GitHub</a></li>
-    </ul>
-  </nav>
-</header>
+<!-- Shared drawing parts. Hidden with size 0, not display:none, so the gradients still paint. -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="coral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a53"/><stop offset="1" stop-color="#ffa84a"/></linearGradient>
+    <linearGradient id="comet" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffaf48"/><stop offset=".55" stop-color="#ff7a53"/><stop offset="1" stop-color="#ff2a64" stop-opacity="0"/></linearGradient>
+    <radialGradient id="sea" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3f82c4"/><stop offset=".6" stop-color="#1d5591"/><stop offset="1" stop-color="#0d3566"/></radialGradient>
+    <radialGradient id="moon" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffd08a"/><stop offset="1" stop-color="#fd8d32"/></radialGradient>
+    <symbol id="plane" viewBox="-30 -32 100 64">
+      <path d="M66 0 -26 -30 -2 4Z" fill="#ffffff"/>
+      <path d="M66 0 -2 4 -12 28Z" fill="#c9dcef"/>
+      <path d="M66 0 -2 4 6 16Z" fill="#8bb3da"/>
+    </symbol>
+    <symbol id="pin" viewBox="-14 -40 28 41">
+      <path d="M0 0C-8-11-13-17-13-26a13 13 0 1 1 26 0C13-17 8-11 0 0Z" fill="url(#coral)"/>
+      <circle cy="-26" r="5" fill="#ffffff"/>
+    </symbol>
+    <symbol id="star" viewBox="-10 -10 20 20">
+      <path d="M0-10 2.6-3.4 9.5-3.1 4.1 1.3 5.9 8.1 0 4.2-5.9 8.1-4.1 1.3-9.5-3.1-2.6-3.4Z" fill="#ffaf48"/>
+    </symbol>
+  </defs>
+</svg>
 
-<p class="edge" aria-hidden="true">JobDibs 1.0 / free and open source</p>
-
-<main id="main">
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <p class="tag">See new jobs first. Apply before day three.</p>
-    <h1 id="hero-title" class="wordmark">JobDibs</h1>
-    <div class="trio">
-      <div class="col">
-        <p class="body">New jobs soon after they’re posted, ranked by your real chance of an interview. Then your application, ready to send.</p>
-        <div class="actions">
-          <a class="pill" href="https://github.com/madhurjyabharadwaj/jobdibs">Get it on GitHub</a>
-          <a class="ghost" href="#morning">How it works</a>
-        </div>
+<header class="hero-wrap" id="top">
+  <div class="hero">
+    <nav class="bar" aria-label="Main">
+      <a class="brand" href="#top" aria-label="JobDibs, back to the top">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#pin" x="4" y="2" width="24" height="28"/></svg>JobDibs
+      </a>
+      <ul>
+        <li><a href="#features">How it works</a></li>
+        <li><a href="#setup">Setup</a></li>
+        <li><a href="#start">Install</a></li>
+      </ul>
+      <div class="bar-actions">
+        <a class="btn-line" href="https://github.com/madhurjyabharadwaj/jobdibs">GitHub</a>
+        <a class="btn-launch small" href="#start">Get started</a>
       </div>
-      <figure class="object">
-        <div class="card list" aria-label="Example list of scored jobs">
-          <p class="card-head"><span>Open</span><span>3 new</span></p>
-          <ol class="jobs">
-            <li><b>4.3</b><span><strong>Product Analyst</strong><small>Atelier Exemple, Paris, 2 hours ago</small></span><em>New</em></li>
-            <li><b>3.9</b><span><strong>UX Researcher</strong><small>Studio Démo, Berlin, 5 hours ago</small></span><em>New</em></li>
-            <li><b>3.6</b><span><strong>Data Analyst</strong><small>Banque Exemple, remote, yesterday</small></span></li>
-          </ol>
+    </nav>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>See new jobs first. Apply before day three.</h1>
+        <p>JobDibs finds jobs soon after they’re posted, ranks them by your real chance of an interview, then prepares your application.</p>
+        <a class="btn-launch" href="https://github.com/madhurjyabharadwaj/jobdibs">Get it free on GitHub
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 5 5 5-5 5M10 5l5 5-5 5"/></svg></a>
+        <p class="assure">Free and open source. Runs on your own computer, so your CV never leaves it.</p>
+      </div>
+
+      <figure class="hero-art">
+        <svg viewBox="0 0 600 520" role="img" aria-label="A globe dotted with job pins, and a paper-plane application flying past on a flame trail">
+          <g transform="rotate(-16 320 280)">
+            <ellipse cx="320" cy="280" rx="280" ry="78" fill="none" stroke="#8bb3da" stroke-opacity=".28" stroke-width="2"/>
+          </g>
+          <circle cx="320" cy="280" r="182" fill="#1d5591" opacity=".18"/>
+          <circle cx="320" cy="280" r="160" fill="url(#sea)"/>
+          <clipPath id="globe"><circle cx="320" cy="280" r="160"/></clipPath>
+          <g clip-path="url(#globe)" fill="#6fa6dc" opacity=".9">
+            <path d="M205 170c30-28 88-22 104 8 14 27-12 52-40 48-24-3-30 22-56 16-30-7-35-46-8-72Z"/>
+            <path d="M330 140c40-12 92 6 108 40 12 26-10 40-36 34-22-5-28 16-52 10-30-8-52-70-20-84Z"/>
+            <path d="M262 280c26-10 58 4 62 32 5 34-18 70-44 74-22 3-30-26-34-52-4-24-6-46 16-54Z"/>
+            <path d="M378 262c30-8 74 10 84 40 9 28-16 52-46 50-28-2-36-24-50-42-12-16-14-42 12-48Z"/>
+            <path d="M170 300c14-6 30 4 30 20 0 18-14 30-26 26-14-4-20-38-4-46Z"/>
+          </g>
+          <g fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="1.5" clip-path="url(#globe)">
+            <ellipse cx="320" cy="280" rx="160" ry="54"/><ellipse cx="320" cy="280" rx="160" ry="112"/><ellipse cx="320" cy="280" rx="64" ry="160"/><ellipse cx="320" cy="280" rx="122" ry="160"/>
+          </g>
+          <use href="#pin" x="232" y="150" width="30" height="44"/>
+          <use href="#pin" x="372" y="126" width="34" height="50"/>
+          <use href="#pin" x="280" y="262" width="26" height="38"/>
+          <use href="#pin" x="414" y="250" width="30" height="44"/>
+          <use href="#pin" x="186" y="282" width="22" height="32"/>
+          <g transform="rotate(-16 320 280)">
+            <path d="M40 280A280 78 0 0 0 600 280" fill="none" stroke="#8bb3da" stroke-opacity=".45" stroke-width="2"/>
+          </g>
+          <circle cx="74" cy="344" r="17" fill="url(#moon)"/>
+          <path d="M120 470C210 455 300 430 400 360S520 220 548 170" fill="none" stroke="url(#comet)" stroke-width="16" stroke-linecap="round" opacity=".9"/>
+          <path d="M150 474C240 452 320 420 408 356" fill="none" stroke="#ffd08a" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14" opacity=".8"/>
+          <use href="#plane" x="508" y="112" width="100" height="64" transform="rotate(-38 558 144)"/>
+          <use href="#star" x="520" y="300" width="20" height="20"/>
+          <use href="#star" x="96" y="96" width="26" height="26"/>
+          <use href="#star" x="470" y="40" width="14" height="14"/>
+          <g fill="#ffffff" opacity=".55"><circle cx="60" cy="200" r="2"/><circle cx="560" cy="420" r="2"/><circle cx="200" cy="60" r="1.5"/><circle cx="430" cy="470" r="1.5"/><circle cx="590" cy="60" r="2"/></g>
+        </svg>
+        <div class="float-card" aria-hidden="true">
+          <b>4.3</b>
+          <span><strong>Product Analyst</strong><small>Atelier Exemple, Paris, 2 hours ago</small></span>
+          <em>New</em>
         </div>
       </figure>
-      <aside class="col info">
-        <p class="card-title">Free and open source. Runs on your own computer.</p>
-        <hr>
-        <p>Your CV and job list never leave it. Claude does the reading and writing.</p>
-      </aside>
     </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="sources" aria-label="Where JobDibs looks">
+    <p>It reads jobs from</p>
+    <ul>
+      <li>Welcome to the Jungle</li><li>Greenhouse</li><li>Lever</li><li>Ashby</li><li>Workable</li><li>SmartRecruiters</li><li>Teamtailor</li><li>Recruitee</li><li>Personio</li><li>Workday</li>
+    </ul>
   </section>
 
-  <section class="reveal" id="morning" aria-labelledby="morning-title">
-    <h2 id="morning-title">What’s waiting each morning?</h2>
-    <div class="object">
+  <section class="features" id="features" aria-labelledby="features-title">
+    <div class="center-head">
+      <h2 id="features-title">Everything between the posting and Submit</h2>
+      <p>It does the searching, reading and writing. You decide and press Submit.</p>
+    </div>
+    <div class="feature-grid">
+      <ul class="cards">
+        <li class="cap">
+          <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="29" r="19" fill="#e1f2ff" stroke="#183d6d" stroke-width="3"/><path d="M28 18v11l8 5" fill="none" stroke="#183d6d" stroke-width="3.5" stroke-linecap="round"/><circle cx="44" cy="13" r="8" fill="url(#coral)"/><path d="M44 1v4M44 21v4M32 13h4M52 13h4" stroke="#fd8d32" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <div><h3>Fresh jobs, twice a day</h3><p>Job sites and the careers pages you pick, checked morning and evening.</p></div>
+        </li>
+        <li class="cap">
+          <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 40a20 20 0 0 1 40 0" fill="none" stroke="#d3e2f1" stroke-width="8" stroke-linecap="round"/><path d="M8 40a20 20 0 0 1 32-16" fill="none" stroke="url(#coral)" stroke-width="8" stroke-linecap="round"/><path d="M28 40 39 25" stroke="#183d6d" stroke-width="3.5" stroke-linecap="round"/><circle cx="28" cy="40" r="5" fill="#183d6d"/></svg>
+          <div><h3>A score you can trust</h3><p>Your chance of an interview, read against your CV. The job title never counts.</p></div>
+        </li>
+        <li class="cap">
+          <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 10h40L33 29v15l-10 6V29Z" fill="#183d6d"/><path d="M14 10h28" stroke="#8bb3da" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="40" r="5" fill="url(#coral)"/><circle cx="40" cy="50" r="3.5" fill="#ffaf48"/></svg>
+          <div><h3>Set aside, with the reason</h3><p>A refused visa, a language you don’t speak, pay under your floor: labelled, not lost.</p></div>
+        </li>
+      </ul>
+
+      <figure class="feature-art">
+        <svg viewBox="0 0 360 360" role="img" aria-label="A magnifying glass over a stack of job cards">
+          <circle cx="180" cy="180" r="150" fill="#eff8ff" stroke="#d3e2f1" stroke-width="2"/>
+          <circle cx="180" cy="180" r="170" fill="none" stroke="#8bb3da" stroke-width="2" stroke-dasharray="3 10"/>
+          <rect x="88" y="92" width="170" height="120" rx="14" fill="#8bb3da" transform="rotate(-10 173 152)"/>
+          <rect x="94" y="112" width="170" height="120" rx="14" fill="#ffffff" stroke="#d3e2f1" stroke-width="2" transform="rotate(-4 179 172)"/>
+          <g transform="rotate(3 180 192)">
+            <rect x="96" y="132" width="172" height="120" rx="14" fill="#ffffff" stroke="#183d6d" stroke-width="3"/>
+            <circle cx="132" cy="168" r="20" fill="url(#coral)"/>
+            <text x="132" y="174" text-anchor="middle" class="svg-score">4.3</text>
+            <rect x="162" y="156" width="84" height="9" rx="4.5" fill="#183d6d"/>
+            <rect x="162" y="172" width="58" height="7" rx="3.5" fill="#8bb3da"/>
+            <rect x="116" y="204" width="130" height="7" rx="3.5" fill="#d3e2f1"/>
+            <rect x="116" y="220" width="96" height="7" rx="3.5" fill="#d3e2f1"/>
+          </g>
+          <rect x="244" y="248" width="22" height="78" rx="11" fill="url(#coral)" transform="rotate(-45 255 287)"/>
+          <circle cx="222" cy="214" r="50" fill="#e1f2ff" fill-opacity=".55" stroke="#183d6d" stroke-width="12"/>
+          <path d="M198 196a30 30 0 0 1 22-14" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+          <use href="#star" x="54" y="70" width="22" height="22"/>
+          <use href="#star" x="292" y="58" width="16" height="16"/>
+          <use href="#star" x="300" y="200" width="12" height="12"/>
+        </svg>
+      </figure>
+
+      <ul class="cards">
+        <li class="cap">
+          <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M6 18a5 5 0 0 1 5-5h12l5 5h17a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5Z" fill="url(#coral)"/><rect x="14" y="8" width="28" height="22" rx="3" fill="#ffffff" stroke="#183d6d" stroke-width="2.5"/><path d="M19 15h18M19 21h12" stroke="#8bb3da" stroke-width="2.5" stroke-linecap="round"/><path d="M6 26h44v17a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5Z" fill="#183d6d"/></svg>
+          <div><h3>A pack for each job</h3><p>A one-page CV, every form answer, and a cover letter if the form asks.</p></div>
+        </li>
+        <li class="cap">
+          <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="5" y="22" width="28" height="16" rx="8" fill="none" stroke="#183d6d" stroke-width="5" transform="rotate(-35 19 30)"/><rect x="23" y="18" width="28" height="16" rx="8" fill="none" stroke="url(#coral)" stroke-width="5" transform="rotate(-35 37 26)"/></svg>
+          <div><h3>Any link, scored</h3><p>Paste a job you found anywhere. It checks it’s still open and scores it.</p></div>
+        </li>
+        <li class="cap">
+          <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="14" width="44" height="30" rx="5" fill="#ffffff" stroke="#183d6d" stroke-width="3"/><path d="m8 17 20 15 20-15" fill="none" stroke="#183d6d" stroke-width="3" stroke-linejoin="round"/><circle cx="45" cy="14" r="9" fill="url(#coral)"/><path d="M41 14h8M45 10v8" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <div><h3>People to write to</h3><p>For your best jobs, who to contact there, with a short note for each.</p></div>
+        </li>
+      </ul>
+    </div>
+
+    <dl class="metrics">
+      <div><dt>Checks every day</dt><dd>2</dd></div>
+      <div><dt>Score of your chances</dt><dd>0–5</dd></div>
+      <div><dt>First setup</dt><dd>10 min</dd></div>
+      <div><dt>Free and open source</dt><dd>€0</dd></div>
+    </dl>
+  </section>
+
+  <section class="split" id="morning" aria-labelledby="morning-title">
+    <div class="split-copy">
+      <h2 id="morning-title">What’s waiting each morning</h2>
+      <p>The freshest jobs you can actually get come first. Move the good ones to To prepare, and JobDibs writes the pack.</p>
+    </div>
+    <div class="panel">
       <div class="seg" role="tablist" aria-label="Tabs in JobDibs">
         <button type="button" role="tab" id="t-open" aria-controls="p-open" aria-selected="true">Open</button>
         <button type="button" role="tab" id="t-prep" aria-controls="p-prep" aria-selected="false" tabindex="-1">To prepare</button>
         <button type="button" role="tab" id="t-out" aria-controls="p-out" aria-selected="false" tabindex="-1">Filtered out</button>
       </div>
-      <div class="card" role="tabpanel" id="p-open" aria-labelledby="t-open">
-        <ol class="jobs">
-          <li><b>4.1</b><span><strong>Business Analyst</strong><small>Exemple &amp; Fils, Lyon, 40 minutes ago</small></span><em>New</em></li>
-          <li><b>3.8</b><span><strong>Product Manager, Growth</strong><small>Maison Démo, remote, 3 hours ago</small></span></li>
-          <li><b>3.5</b><span><strong>Product Owner</strong><small>Studio Démo, Lisbon, 6 hours ago</small></span></li>
-        </ol>
-      </div>
-      <div class="card" role="tabpanel" id="p-prep" aria-labelledby="t-prep">
-        <ol class="jobs">
-          <li><b>4.3</b><span><strong>Product Analyst</strong><small>Atelier Exemple, Paris</small><i>Pack ready: CV, answers, three people to write to</i></span></li>
-        </ol>
-      </div>
-      <div class="card" role="tabpanel" id="p-out" aria-labelledby="t-out">
-        <ol class="jobs">
-          <li><b>2.9</b><span><strong>Product Owner</strong><small>Exemple GmbH, Munich</small><i>Asks for fluent German</i></span></li>
-          <li><b>2.6</b><span><strong>Lead Data Analyst</strong><small>Démo Bank, Paris</small><i>Wants 8 years; you have 3</i></span></li>
-        </ol>
-      </div>
+      <ol class="jobs" role="tabpanel" id="p-open" aria-labelledby="t-open">
+        <li><b>4.1</b><span><strong>Business Analyst</strong><small>Exemple &amp; Fils, Lyon, 40 minutes ago</small></span><em>New</em></li>
+        <li><b>3.8</b><span><strong>Product Manager, Growth</strong><small>Maison Démo, remote, 3 hours ago</small></span></li>
+        <li><b>3.5</b><span><strong>Product Owner</strong><small>Studio Démo, Lisbon, 6 hours ago</small></span></li>
+      </ol>
+      <ol class="jobs" role="tabpanel" id="p-prep" aria-labelledby="t-prep">
+        <li><b>4.3</b><span><strong>Product Analyst</strong><small>Atelier Exemple, Paris</small><i>Pack ready: CV, answers, three people to write to</i></span></li>
+      </ol>
+      <ol class="jobs" role="tabpanel" id="p-out" aria-labelledby="t-out">
+        <li><b>2.9</b><span><strong>Product Owner</strong><small>Exemple GmbH, Munich</small><i>Asks for fluent German</i></span></li>
+        <li><b>2.6</b><span><strong>Lead Data Analyst</strong><small>Démo Bank, Paris</small><i>Wants 8 years; you have 3</i></span></li>
+      </ol>
     </div>
-    <p class="body">Twice a day it checks job sites and the careers pages of companies you pick. The freshest jobs you can actually get come first.</p>
   </section>
 
-  <section class="reveal" id="score" aria-labelledby="score-title">
-    <h2 id="score-title">The score is your chance of an interview.</h2>
-    <div class="object">
-      <div class="card score">
-        <p class="card-head"><span>Product Analyst, Atelier Exemple</span></p>
-        <p class="big">4.3<span>/5</span></p>
-        <dl>
-          <div><dt>Work you’ve done</dt><dd>4.5</dd></div>
-          <div><dt>Requirements met</dt><dd>4.0</dd></div>
-          <div><dt>Your level</dt><dd>4.5</dd></div>
-        </dl>
-        <hr>
-        <p class="why"><b>For you</b> You’ve built the dashboards they describe.</p>
-        <p class="why"><b>Against</b> They want Looker; you know Tableau.</p>
-      </div>
+  <section class="split flip" id="score" aria-labelledby="score-title">
+    <div class="split-copy">
+      <h2 id="score-title">The score is your chance of an interview</h2>
+      <p>Job alerts match words in a title. JobDibs reads each posting against your CV and tells you why, for and against.</p>
     </div>
-    <p class="body">Job alerts match words in a title. JobDibs reads each posting against your CV. Jobs that refuse your visa, need a language you don’t speak or pay under your floor are set aside, with the reason.</p>
+    <div class="panel score-card">
+      <p class="label">Product Analyst, Atelier Exemple</p>
+      <p class="big">4.3<span>/5</span></p>
+      <dl>
+        <div><dt>Work you’ve done</dt><dd>4.5</dd></div>
+        <div><dt>Requirements met</dt><dd>4.0</dd></div>
+        <div><dt>Your level</dt><dd>4.5</dd></div>
+      </dl>
+      <p class="why"><b class="for">For you</b><span>You’ve built the dashboards they describe.</span></p>
+      <p class="why"><b class="against">Against</b><span>They want Looker; you know Tableau.</span></p>
+    </div>
   </section>
 
-  <section class="reveal" id="setup" aria-labelledby="setup-title">
-    <h2 id="setup-title">It asks before it searches.</h2>
-    <div class="object">
-      <div class="card ask">
-        <p class="card-head"><span>Day one</span><span>About ten minutes</span></p>
-        <dl>
-          <div><dt>Level</dt><dd><span>Junior</span><span class="on">Mid-level</span><span class="on">Senior</span><span>Lead</span></dd></div>
-          <div><dt>Contracts</dt><dd><span class="on">Permanent</span><span class="on">Fixed-term</span><span>Internship</span></dd></div>
-          <div><dt>Places</dt><dd><span class="on">Berlin</span><span class="on">Lisbon, Portugal</span></dd></div>
-          <div><dt>Way of working</dt><dd><span>On-site</span><span class="on">Hybrid</span><span class="on">Remote</span></dd></div>
-          <div><dt>Avoid</dt><dd><span class="on">Gambling</span></dd></div>
-        </dl>
-      </div>
+  <section class="promo" aria-labelledby="promo-title">
+    <div class="promo-copy">
+      <h2 id="promo-title">Call dibs before day three</h2>
+      <p>Most people apply after the first wave. Be in it.</p>
+      <a class="btn-launch" href="https://github.com/madhurjyabharadwaj/jobdibs">Get it free on GitHub
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 5 5 5-5 5M10 5l5 5-5 5"/></svg></a>
     </div>
-    <p class="body">Roles, level, contracts, places, remote or not, visa, languages, pay and what to avoid. Every answer changes what you see.</p>
+    <svg class="promo-art" viewBox="0 0 460 260" aria-hidden="true">
+      <path d="M-20 250C90 240 190 210 270 160S390 70 420 40" fill="none" stroke="url(#comet)" stroke-width="22" stroke-linecap="round"/>
+      <path d="M10 252C110 236 200 206 278 156" fill="none" stroke="#ffd08a" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 16"/>
+      <use href="#plane" x="330" y="-6" width="170" height="108" transform="rotate(-34 415 48)"/>
+      <use href="#pin" x="120" y="60" width="34" height="50"/>
+      <use href="#star" x="230" y="40" width="22" height="22"/>
+      <use href="#star" x="70" y="140" width="14" height="14"/>
+    </svg>
   </section>
 
-  <section class="reveal" id="pack" aria-labelledby="pack-title">
-    <h2 id="pack-title">It prepares. You press Submit.</h2>
-    <div class="object">
-      <div class="card files">
-        <p class="card-head"><span>applications/2026-12-18-atelier-exemple</span></p>
-        <ul>
-          <li><strong>CV.docx</strong><small>One page, your own Word design</small></li>
-          <li><strong>Form answers</strong><small>Every question, ready to paste</small></li>
-          <li><strong>Cover letter</strong><small>Only if the form asks</small></li>
-          <li><strong>People to write to</strong><small>A note and an email each</small></li>
-        </ul>
-      </div>
+  <section class="split" id="setup" aria-labelledby="setup-title">
+    <div class="split-copy">
+      <h2 id="setup-title">It asks before it searches</h2>
+      <p>On day one, Claude asks about ten minutes of questions. Roles, level, places, remote or not, visa, languages, pay and what to avoid. Every answer changes what you see.</p>
     </div>
-    <p class="body">Every claim comes from your own CVs. Nothing is invented, and nothing is sent for you.</p>
+    <div class="panel ask">
+      <dl>
+        <div><dt>Level</dt><dd><span>Junior</span><span class="on">Mid-level</span><span class="on">Senior</span><span>Lead</span></dd></div>
+        <div><dt>Contracts</dt><dd><span class="on">Permanent</span><span class="on">Fixed-term</span><span>Internship</span></dd></div>
+        <div><dt>Places</dt><dd><span class="on">Berlin</span><span class="on">Lisbon, Portugal</span></dd></div>
+        <div><dt>Way of working</dt><dd><span>On-site</span><span class="on">Hybrid</span><span class="on">Remote</span></dd></div>
+        <div><dt>Avoid</dt><dd><span class="on">Gambling</span></dd></div>
+      </dl>
+    </div>
   </section>
 
-  <section class="reveal" id="paste" aria-labelledby="paste-title">
-    <h2 id="paste-title">Found a job somewhere else?</h2>
-    <div class="object">
-      <div class="card chat">
-        <p class="you">is this worth applying to? example.com/jobs/42</p>
-        <p>Still open, posted 3 days ago.</p>
-        <p><b>3.9</b> Your analytics work fits. They want Looker; you know Tableau.</p>
-        <p>Want the pack?</p>
-      </div>
+  <section class="start" id="start" aria-labelledby="start-title">
+    <div class="center-head">
+      <h2 id="start-title">Simple to start</h2>
+      <p>You need Node.js, Git and Claude Code, which needs a paid Claude plan. Built and tested on Windows.</p>
     </div>
-    <p class="body">Paste its link into Claude. It checks the job is still open, scores it, and prepares it if you want.</p>
-  </section>
-
-  <section class="reveal" id="start" aria-labelledby="start-title">
-    <h2 id="start-title">Ready to call dibs?</h2>
-    <div class="object">
-      <div class="card term">
-        <p class="card-head"><span>PowerShell</span></p>
-        <ol>
-          <li><code>git clone https://github.com/<wbr>madhurjyabharadwaj/<wbr>jobdibs</code></li>
-          <li><code>cd jobdibs</code></li>
-          <li><code>claude</code></li>
-          <li><code class="said">let’s start today</code></li>
-        </ol>
-      </div>
-    </div>
-    <div class="col">
-      <p class="body">You need Node.js, Git and Claude Code, which needs a paid Claude plan. Built and tested on Windows.</p>
-      <div class="actions">
-        <a class="ghost" href="https://github.com/madhurjyabharadwaj/jobdibs#install-step-by-step">Read the setup guide</a>
-      </div>
-    </div>
+    <ol class="steps">
+      <li><span>1</span><p>Download it</p><code>git clone https://github.com/<wbr>madhurjyabharadwaj/<wbr>jobdibs</code></li>
+      <li><span>2</span><p>Open Claude in the folder</p><code>cd jobdibs</code><code>claude</code></li>
+      <li><span>3</span><p>Say hello</p><code class="said">let’s start today</code></li>
+    </ol>
+    <p class="center-link"><a class="btn-ghost" href="https://github.com/madhurjyabharadwaj/jobdibs#install-step-by-step">Read the setup guide
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 5 5 5-5 5M10 5l5 5-5 5"/></svg></a></p>
   </section>
 </main>
 
 <footer class="foot">
-  <p class="credit">Made by <a href="https://github.com/madhurjyabharadwaj">Madhurjya Bharadwaj</a>, Paris, December 2026</p>
-  <ul>
-    <li><a href="https://github.com/madhurjyabharadwaj/jobdibs">The code on GitHub</a></li>
-    <li><a href="https://github.com/madhurjyabharadwaj/jobdibs/blob/main/LICENSE">MIT licence</a></li>
-  </ul>
+  <div class="foot-grid">
+    <div>
+      <a class="brand dark" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#pin" x="4" y="2" width="24" height="28"/></svg>JobDibs</a>
+      <p class="credit">Made by <a href="https://github.com/madhurjyabharadwaj">Madhurjya Bharadwaj</a>, Paris, December 2026</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul><li><a href="#features">How it works</a></li><li><a href="#score">The score</a></li><li><a href="#setup">Setup questions</a></li></ul>
+    </div>
+    <div>
+      <h2>Code</h2>
+      <ul><li><a href="https://github.com/madhurjyabharadwaj/jobdibs">GitHub</a></li><li><a href="https://github.com/madhurjyabharadwaj/jobdibs#install-step-by-step">Setup guide</a></li><li><a href="https://github.com/madhurjyabharadwaj/jobdibs/blob/main/LICENSE">MIT licence</a></li></ul>
+    </div>
+  </div>
   <p class="legal">* Every company and job on this page is made up.</p>
 </footer>
 
