@@ -14,10 +14,19 @@ Run commands from the folder that holds `app` and `me`. `node app/jobs.mjs` list
 4. `node app/jobs.mjs list 8`, then show the best ones: score, title, company, place, how long ago it was posted, what speaks for them and what speaks against. Say which are first guesses nobody has read yet. Say what's still waiting in `list prepare`. Also raise any recheck date in `me/profile.md` that has passed.
 5. Ask which ones to prepare today. They can click "Prepare application" on the page or tell you.
 
-If `check` says no roles or places are set, interview them first: roles, places, where they can work without a visa, languages, years of experience and how many were full-time, pay, check times. Save the answers to `me/settings.json` using the same names as `DEFAULTS` in `app/lib/store.mjs`, and build `me/cv.md` with them: one long document holding everything from their recent CVs, with an "Experience at a glance" table. It is never sent; one-page CVs pick from it.
+If `check` says no roles or places are set, interview them first: roles, places, where they can work without a visa, languages, years of experience and how many were full-time, pay, check times. Save the answers to `me/settings.json` using the same names as `DEFAULTS` in `app/lib/store.mjs`, and build `me/cv.md` with them: one long document holding everything from their recent CVs, with an "Experience at a glance" table. It is never sent; one-page CVs pick from it. Ask for their CV as a Word file too and save it as `me/cv-template.docx`: tailored CVs are copies of it.
 
 ## Changing what it looks for
 "Also look in Amsterdam", "add Scrum Master", "stop showing data analyst roles": edit `me/settings.json`, or point them to the Settings page. Then `node app/jobs.mjs check --now` and report how many open jobs the new place or role has. If a new place has few, say so, and suggest adding companies there under Companies on the page.
+
+## A pasted job link
+A link from anywhere (LinkedIn, a friend, a company site), with or without "make a pack for this":
+1. Open it and read the posting. If it can't be read (a sign-in, a bot check), ask them to paste the text instead; never get around it. Say whether it's still open (a closed page, "no longer accepting applications", a closing date that has passed) and when it was posted, if the page says.
+2. If `me/past-applications.md` shows they applied to this company before, say so.
+3. Write `{ title, company, location, url, text, postedAt }` to `me/data/pasted.json` and run `node app/jobs.mjs add me/data/pasted.json`. It joins the list whatever the settings say, and prints its id.
+4. Score it with the guide that `node app/jobs.mjs toscore 1` prints, and save that one score with `score`.
+5. Give the verdict: the score, what speaks for and against, and anything that rules it out (a visa they won't sponsor, a language, the years asked for).
+6. If they asked for a pack, or say yes now: `node app/jobs.mjs mark <id> prepare`, then follow the next section.
 
 ## Preparing applications
 A job moved to "To prepare" is the request: make its full pack without asking first. Make packs only for the jobs in `node app/jobs.mjs list prepare`, or ones they name. Never for the whole list.

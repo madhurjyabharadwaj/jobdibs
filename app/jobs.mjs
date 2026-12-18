@@ -1,10 +1,10 @@
 // Commands Claude uses in chat. They work on the same list as the page. Run `node app/jobs.mjs` to see them.
 import { readFileSync } from 'node:fs';
-import { config, load, save } from './lib/store.mjs';
+import { config, load, save, readCv } from './lib/store.mjs';
 import { jobsView } from './lib/view.mjs';
 import { brief, forScoring, cleanScore } from './lib/score.mjs';
 import { slots } from './lib/schedule.mjs';
-import { scan } from './scan.mjs';
+import { scan, addPasted } from './scan.mjs';
 
 const [command, ...args] = process.argv.slice(2), cfg = config(), origin = `http://localhost:${cfg.port}`;
 const api = async (path, init) => (await fetch(`${origin}/api/${path}`, { ...init, headers: { origin, 'content-type': 'application/json' }, signal: AbortSignal.timeout(10000) })).json();
@@ -46,6 +46,12 @@ const commands = {
     save('scores', scores);
     console.log(`Saved ${ok.length} of ${given.length} scores`);
   },
+  add() {
+    const store = load('jobs', {}), { id, had } = addPasted(store, JSON.parse(readFileSync(args[0], 'utf8')), cfg, readCv(cfg));
+    save('jobs', store);
+    const j = jobsView(cfg).find((x) => x.id === id);
+    console.log(`${had ? 'Already on your list' : 'Added'}: ${j ? line(j) : id}`);
+  },
   mark() {
     const [id, status] = args;
     if (!['open', 'skipped', 'prepare', 'applied'].includes(status)) fail('Status must be open, prepare, applied or skipped');
@@ -61,5 +67,6 @@ list [tab] [n]         best jobs first; tab is open, prepare, applied, skipped o
 read <id>              everything known about one job
 toscore [n] [role]     scoring guide and the jobs Claude hasn't scored
 score <file.json>      save scores: [{ id, work, requirements, level, match, gap, languageRequired }]
+add <file.json>        a job from a pasted link: { title, company, location, url, text, postedAt }
 mark <id> <status>     open, prepare, applied or skipped`);
 } else await commands[command]();

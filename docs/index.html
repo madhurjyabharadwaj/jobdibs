@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JobDibs: see new jobs in France first, ranked by your chances</title>
-<meta name="description" content="JobDibs is a free, open-source job search tool for France that finds new jobs soon after they are posted and ranks them by your chance of an interview.">
+<title>JobDibs: see new jobs first, ranked by your chances</title>
+<meta name="description" content="JobDibs is a free, open-source job search tool that finds new jobs soon after they are posted, ranks them by your chance of an interview and prepares your application.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
     <div class="container">
       <div>
         <h1 id="hero-title">Why apply on day three?</h1>
-        <p class="lead">JobDibs spots new jobs in France and ranks your interview chances.</p>
+        <p class="lead">JobDibs spots new jobs early and ranks your interview chances.</p>
         <div class="actions">
           <a class="btn btn--primary" href="https://github.com/madhurjyabharadwaj/jobdibs">Get it on GitHub</a>
           <a class="btn" href="#compare">See how it ranks</a>
@@ -42,7 +42,7 @@
           <ol class="jobs">
             <li class="job"><b>86</b><strong>Product Analyst</strong><span>Atelier Exemple, Paris, 2 hours ago <em>New</em></span><span>You’ve built the dashboards they describe.</span><span class="btn" aria-hidden="true">Prepare application</span></li>
             <li class="job"><b>79</b><strong>Product Owner, Payments</strong><span>Banque Exemple, Paris, 5 hours ago <em>New</em></span><span>Payments is new to you.</span></li>
-            <li class="job"><b>71</b><strong>Data Analyst</strong><span>Studio Démo, Lyon, yesterday</span><span>SQL fits. They want fluent French.</span></li>
+            <li class="job"><b>71</b><strong>Data Analyst</strong><span>Studio Démo, Lyon, yesterday</span><span>They want fluent French.</span></li>
           </ol>
         </div>
         <figcaption>Example list. Companies are made up.</figcaption>
@@ -66,7 +66,7 @@
         <div class="screen tile" data-slot="open" data-kind="product" data-alt="Screenshot of the Open tab, sample data">
           <ol class="jobs">
             <li class="job"><b>82</b><strong>Business Analyst</strong><span>Exemple &amp; Fils, Paris, 40 minutes ago <em>New</em></span></li>
-            <li class="job"><b>74</b><strong>Product Manager, Growth</strong><span>Maison Démo, remote in France, 3 hours ago</span></li>
+            <li class="job"><b>74</b><strong>Product Manager, Growth</strong><span>Maison Démo, remote, 3 hours ago</span></li>
             <li class="job"><b>68</b><strong>Product Owner</strong><span>Studio Démo, Paris, 6 hours ago</span></li>
           </ol>
         </div>
@@ -123,11 +123,26 @@
     </div>
   </section>
 
+  <section class="section" id="paste" aria-labelledby="paste-title">
+    <div class="container paste">
+      <div class="screen well chat" data-slot="paste" data-kind="product" data-alt="Screenshot of Claude reading a pasted job link, sample data">
+        <p class="you">is this worth applying to? example.com/jobs/42</p>
+        <p>Still open, posted 3 days ago.</p>
+        <p class="verdict"><b>78</b> Your analytics work fits. They want Looker; you know Tableau.</p>
+        <p>Want the pack?</p>
+      </div>
+      <div>
+        <h2 id="paste-title">Found a job somewhere else?</h2>
+        <p class="lead">Paste its link. It checks the job is open, scores it and prepares it.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="section--s" id="needs" aria-labelledby="needs-title">
     <div class="container split-rows">
       <div class="head"><h2 id="needs-title">What do I need?</h2></div>
       <dl class="rows">
-        <div><dt>Your computer</dt><dd>Built on Windows. Your CV and job list stay on it.</dd></div>
+        <div><dt>Your computer</dt><dd>Built on Windows. Your data stays on it.</dd></div>
         <div><dt>Node.js 22 or newer</dt><dd>Free. It runs JobDibs.</dd></div>
         <div><dt>Claude Code</dt><dd>Ranks jobs, writes packs. Needs a paid Claude plan.</dd></div>
         <div><dt>Your CVs</dt><dd>Claude merges your recent ones into one.</dd></div>
@@ -140,18 +155,21 @@
       <div>
         <h2 id="get-title">Ready to call dibs?</h2>
         <ol>
+          <li>Install Node.js, Git and Claude Code.</li>
           <li>Download it:<br><code>git clone https://github.com/madhurjyabharadwaj/jobdibs</code></li>
-          <li>Open the folder in Claude Code and say “let’s start today”.</li>
-          <li>Tell it which jobs you want.</li>
+          <li>Run <code>claude</code> in the folder and say “let’s start today”.</li>
         </ol>
-        <a class="btn btn--primary" href="https://github.com/madhurjyabharadwaj/jobdibs">Get it on GitHub</a>
+        <div class="actions">
+          <a class="btn btn--primary" href="https://github.com/madhurjyabharadwaj/jobdibs">Get it on GitHub</a>
+          <a class="plain" href="https://github.com/madhurjyabharadwaj/jobdibs#install-step-by-step">Read the setup guide</a>
+        </div>
       </div>
       <div class="screen well settings" data-slot="settings" data-kind="product" data-alt="Screenshot of the JobDibs Settings page, sample values">
         <h3>Settings</h3>
         <dl>
           <div><dt>Roles</dt><dd><span class="chip">Product Manager</span><span class="chip">Data Analyst</span></dd></div>
-          <div><dt>Places</dt><dd><span class="chip">Paris region</span><span class="chip">France</span></dd></div>
-          <div><dt>Contracts</dt><dd><span class="chip">CDI</span><span class="chip">CDD</span></dd></div>
+          <div><dt>Places</dt><dd><span class="chip">Berlin</span><span class="chip">Lisbon, Portugal</span></dd></div>
+          <div><dt>Contracts</dt><dd><span class="chip">Permanent</span><span class="chip">Fixed-term</span></dd></div>
           <div><dt>Checks at</dt><dd><span class="chip">07:00</span><span class="chip">19:00</span></dd></div>
         </dl>
       </div>
@@ -165,7 +183,6 @@
     <ul>
       <li><a href="https://github.com/madhurjyabharadwaj/jobdibs">The code on GitHub</a></li>
       <li><a href="https://github.com/madhurjyabharadwaj/jobdibs/blob/main/LICENSE">MIT licence</a></li>
-      <li><a href="https://github.com/career-ops-hq/career-ops">Inspired by career-ops</a></li>
     </ul>
     <small>Free and open source.</small>
   </div>

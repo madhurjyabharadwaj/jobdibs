@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { merge, markClosed, classify } from '../scan.mjs';
+import { merge, markClosed, classify, addPasted } from '../scan.mjs';
 import { boardFromUrl, fromWttj } from '../lib/sources.mjs';
 import { googleJobs } from '../lib/own-sites.mjs';
 import { aiScore, rank, ruleScore, total, cleanScore } from '../lib/score.mjs';
@@ -115,4 +115,18 @@ test('reads the jobs inside a Google results page', () => {
   assert.equal(total, 1);
   assert.deepEqual(jobs[0], { title: 'Product Manager', url: 'https://www.google.com/about/careers/applications/jobs/results/42', locations: ['Paris, France'], postedAt: 1797341786000, description: '<p>About</p>\n<li>Build</li>\n<li>3 years</li>' });
   assert.throws(() => googleJobs('<html></html>'), /may have changed/);
+});
+
+test('a pasted job stays whatever its role, place or age, and a check never closes it', () => {
+  const s = {};
+  const { id, had } = addPasted(s, { title: 'Chef de projet', company: 'Elsewhere', location: 'Lisbon', url: 'https://x/job', postedAt: '2026-10-01', text: '3 years of experience in product.' }, cfg, '', now);
+  assert.equal(had, false);
+  classify(s, cfg);
+  assert.equal(s[id].off, false);
+  assert.equal(s[id].postedAt, Date.parse('2026-10-01'));
+  assert.equal(s[id].years, 3);
+  markClosed(s, new Set(), () => true, now);
+  assert.equal(s[id].closed, undefined);
+  assert.equal(addPasted(s, { title: 'Chef de projet', company: 'Elsewhere', location: 'Lisbon', url: 'https://x/job' }, cfg, '', now).had, true);
+  assert.throws(() => addPasted(s, { title: 'No link' }, cfg), /url/);
 });

@@ -42,17 +42,35 @@ export function classify(store, cfg) {
   for (const job of Object.values(store)) {
     const place = placeOf(job.location, cfg.places);
     Object.assign(job, { role: roleOf(job.title, cfg.roles), place: place?.label ?? null, country: place?.country ?? null });
-    job.off = !job.role || !job.place;
+    job.off = !job.pasted && (!job.role || !job.place);
   }
 }
 
 /** Marks open jobs as closed when every source that listed them was read properly and none still has them. */
 export function markClosed(store, seenUrls, readOk, now = Date.now()) {
   for (const job of Object.values(store)) {
-    if (job.closed || job.off) continue;
+    // A check never reads a pasted job's page, so it can't tell that it closed.
+    if (job.closed || job.off || job.pasted) continue;
     const gone = Object.entries(job.links).every(([source, url]) => readOk(source, job) && !seenUrls.has(url));
     if (gone) job.closed = now;
   }
+}
+
+/** A job from a link you pasted: kept whatever your settings say, so you can prepare it. */
+export function addPasted(store, f, cfg, cv = '', now = Date.now()) {
+  if (!f.title || !f.company || !f.url) throw new Error('A pasted job needs a title, a company and a url');
+  const id = idOf(jobKey({ ...f, location: f.location ?? '' })), had = !!store[id];
+  const job = store[id] ??= { id, title: f.title, company: f.company, location: f.location ?? '', links: {}, status: 'open', firstSeen: now, lastSeen: now };
+  job.pasted = true;
+  job.links['Pasted link'] ??= f.url;
+  job.postedAt ??= typeof f.postedAt === 'string' ? Date.parse(f.postedAt) || null : f.postedAt ?? null;
+  for (const k of ['salary', 'contract', 'remote']) job[k] ??= f[k] ?? null;
+  if ((f.text?.length ?? 0) > (job.text?.length ?? 0)) job.text = f.text;
+  job.years = yearsRequired(job.text) ?? job.years ?? null;
+  classify({ [id]: job }, cfg);
+  job.hidden = hiddenReason(job, cfg);
+  job.rule = ruleScore(job, cfg, cv);
+  return { id, had };
 }
 
 export async function scan(log = console.log) {

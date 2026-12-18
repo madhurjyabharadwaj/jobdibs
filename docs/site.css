@@ -100,6 +100,14 @@ html:not(.js) .panel + .panel { margin-top: var(--space-2xl); }
 .grid4 h3 { font-size: var(--text-2xl); }
 .grid4 p { color: var(--color-muted); }
 
+/* Paste a link: the product built beside the head */
+.paste { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-3xl); align-items: center; }
+.chat { display: grid; gap: var(--space-md); align-content: center; min-height: 360px; font-size: var(--text-lg); }
+.chat .you { justify-self: end; max-width: 30ch; padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-control); background: var(--color-paper-2); font-weight: 700; }
+.chat .verdict b { margin-right: var(--space-xs); font: var(--display-weight) var(--text-2xl)/1 var(--font-display); }
+.paste .lead { margin-top: var(--space-md); color: var(--color-muted); }
+.close .actions { align-items: center; gap: var(--space-lg); }
+
 /* What you need: rows */
 .split-rows { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); }
 .rows { margin: 0; }
@@ -130,7 +138,7 @@ code { font-family: var(--font-code); font-size: 0.95em; padding: var(--space-3x
 .foot a:focus-visible, .signoff a:focus-visible, a.plain:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: var(--space-2xs); }
 
 @media (max-width: 60rem) {
-  .hero .container, .close .container, .panel, .split-rows { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); min-height: 0; }
+  .hero .container, .close .container, .panel, .split-rows, .paste { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); min-height: 0; }
   .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card { min-height: 0; }
   .slab ul li.hide-s { display: none; }
