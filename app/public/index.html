@@ -4,47 +4,66 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JobDibs</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f1f3f4);--soft:light-dark(#56606a,#a5afb8);--line:light-dark(#dfe3e6,#2b3238);--fill:light-dark(#f2f4f5,#1b2126);--mark:#ffd84a;--link:light-dark(#0b57a4,#8fc2ff)}
+/* Warm dark canvas, cream type, dashed hairlines. Same tokens as the JobDibs website. */
+:root{color-scheme:dark;--cream:#ffedd7;--walnut:#100904;--bark:#382416;--cork:#40372e;--driftwood:#6c5f51;--veil:rgb(255 237 215 / .05);--soft:rgb(255 237 215 / .68);
+  --font:'Inter','Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;--r-card:12px;--r-ghost:22.5px;--r-pill:36px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
-main,header>div{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
-header{background:var(--mark);color:#101418}
-header>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-block:20px}
-h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.02em}
-#last{flex:1 1 260px}
-button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
-button{cursor:pointer;font-weight:600}button:hover{border-color:currentColor}button:disabled{opacity:.6;cursor:default}
-:focus-visible{outline:3px solid var(--link);outline-offset:2px}
-.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-header button{background:transparent;border-color:#101418}
-nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:12px}
-nav button{border:0;background:none;border-radius:0;flex:none;color:var(--soft);border-bottom:3px solid transparent}
-nav button[aria-current=true]{color:var(--ink);border-color:var(--ink)}
-.filters{display:flex;flex-wrap:wrap;gap:8px;padding-block:16px}
-.filters input{flex:1 1 200px}
-.notice{background:var(--fill);border-radius:6px;padding:12px 16px;margin-top:16px}
-.notice code{font-size:15px;background:var(--bg);padding:2px 6px;border-radius:4px}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--walnut);color:var(--cream);font:400 15px/1.4 var(--font);font-feature-settings:"ss01" on;-webkit-font-smoothing:antialiased}
+main,header>div{max-width:1180px;margin:auto;padding-inline:max(18px,3vw)}
+header{border-bottom:1px dashed var(--cork)}
+header>div{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 31px;padding-block:31px 24px}
+h1{font-size:clamp(41px,6vw,72px);line-height:.85;margin:0;font-weight:500;text-transform:uppercase}
+#last{flex:1 1 260px;font-size:12px;text-transform:uppercase;font-weight:500;color:var(--soft)}
+button,select,input{font:inherit;color:inherit;min-height:44px;background:transparent}
+button{cursor:pointer;font-size:12px;font-weight:500;text-transform:uppercase;border:1px solid var(--cork);border-radius:var(--r-ghost);padding:0 18px;transition:border-color .2s,background-color .2s,color .2s}
+button:hover{border-color:var(--cream)}button:disabled{opacity:.5;cursor:default}
+.main{border-color:var(--cream)}.main:hover{background:var(--cream);color:var(--walnut)}
+.save{background:var(--bark);border-color:var(--bark);border-radius:var(--r-pill);padding:0 24px}.save:hover{background:var(--cream);color:var(--walnut);border-color:var(--cream)}
+input,select{border:0;border-bottom:1px solid var(--driftwood);border-radius:0;padding:0 2px}
+input:hover,select:hover,input:focus,select:focus{border-bottom-color:var(--cream)}
+input::placeholder{color:var(--soft)}
+select option{background:var(--walnut);color:var(--cream)}
+input[type=checkbox]{min-height:0;width:16px;height:16px;accent-color:var(--cream)}
+:focus-visible{outline:2px dashed var(--cream);outline-offset:3px}
+header button{border-color:var(--cream)}header button:hover{background:var(--cream);color:var(--walnut)}
+nav{display:flex;gap:4px 24px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin-top:24px;border-bottom:1px dashed var(--cork)}
+nav button{border:0;border-radius:0;padding:0 2px;flex:none;color:var(--soft);border-bottom:1px dashed transparent}
+nav button:hover{color:var(--cream)}
+nav button[aria-current=true]{color:var(--cream);border-bottom:1px dashed var(--cream)}
+.filters{display:flex;flex-wrap:wrap;gap:12px 24px;padding-block:24px 8px}
+.filters input{flex:1 1 220px}
+.notice{background:var(--veil);border:1px solid var(--cork);border-radius:var(--r-card);padding:18px 24px;margin-top:24px}
+.notice code{font-size:14px;background:var(--bark);padding:2px 6px;border-radius:6px}
 ol,ul{list-style:none;margin:0;padding:0}
-.job{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 16px;padding-block:16px;border-bottom:1px solid var(--line);align-items:start}
-.score{font-size:26px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
-.job a{color:var(--ink);font-size:18px;font-weight:650;text-decoration-color:var(--line);text-underline-offset:3px}.job a:hover{color:var(--link);text-decoration-color:currentColor}
-.meta,.why{margin:2px 0 0}.meta{color:var(--soft)}
-.fresh{background:var(--mark);color:#101418;font-weight:650;border-radius:4px;padding:1px 6px}
-.note{margin:4px 0 0;font-weight:600}
+.job{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 24px;padding-block:24px;border-bottom:1px dashed var(--cork);align-items:start}
+.score{font-size:29px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.job a{color:var(--cream);font-size:18px;font-weight:500;text-transform:uppercase;line-height:1.1;text-decoration:none}
+.job a:hover{text-decoration:underline dashed;text-underline-offset:5px}
+.meta,.why{margin:6px 0 0}.meta{color:var(--soft)}
+.job>div>.meta{font-size:12px;font-weight:500;text-transform:uppercase}
+.why b{font-size:12px;font-weight:500;text-transform:uppercase;margin-right:6px}
+.fresh{border:1px solid var(--cream);color:var(--cream);border-radius:var(--r-ghost);padding:1px 8px}
+.note{margin:8px 0 0;font-weight:500}
 .act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.kit{grid-column:2/-1;background:var(--fill);border-radius:6px;padding:12px 16px;margin-top:8px}.kit p{margin:0 0 8px}
-.empty{padding:48px 0;color:var(--soft)}
-#more{margin:20px 0 48px}
-form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding-block:16px}label{display:grid;gap:4px;flex:1 1 220px}
-h2{font-size:20px;margin:24px 0 4px}
-.co{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:8px;overflow-wrap:anywhere}
-.grid{columns:260px;column-gap:32px;padding-bottom:48px}.grid li{break-inside:avoid;padding-block:4px}.grid a{color:inherit}
-.set{max-width:720px;padding-bottom:48px}.set form{display:block;padding:0}.set .row{display:flex;flex-wrap:wrap;gap:8px;padding-block:8px}.set .row input{flex:1 1 220px}
-.tick{display:flex;align-items:center;gap:8px}.tick input{width:auto}.set .pair{display:flex;flex-wrap:wrap;gap:12px 16px;padding-block:8px}.set .pair label{flex:1 1 200px}.set .co span{flex:1}.set .save{margin-top:28px}.set fieldset{border:0;padding:0;margin:0}.set legend{padding:0}.set .ticks{display:flex;flex-wrap:wrap;gap:8px 24px;padding-block:8px}.set .ticks .tick{flex:0 0 auto}
+.kit{grid-column:2/-1;background:var(--veil);border:1px solid var(--cork);border-radius:var(--r-card);padding:18px 24px;margin-top:12px}.kit p{margin:0 0 12px}
+.empty{padding:68px 0;color:var(--soft);text-transform:uppercase;font-size:12px;font-weight:500}
+#more{margin:24px 0 68px}
+form{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;padding-block:18px}
+label{display:grid;gap:6px;flex:1 1 220px;font-size:12px;font-weight:500;text-transform:uppercase}
+label input,label select{font-size:15px;text-transform:none;font-weight:400}
+h2{font-size:18px;font-weight:500;text-transform:uppercase;margin:41px 0 6px}
+.co{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--cork);padding-block:10px;overflow-wrap:anywhere}
+.grid{columns:260px;column-gap:41px;padding-bottom:68px}.grid li{break-inside:avoid;padding-block:6px}.grid a{color:inherit;text-underline-offset:4px;text-decoration-style:dashed}
+.set{max-width:760px;padding-bottom:68px}.set form{display:block;padding:0}.set .row{display:flex;flex-wrap:wrap;gap:12px;padding-block:10px}.set .row input{flex:1 1 220px}
+.tick{display:flex;align-items:center;gap:10px;text-transform:none;font-size:15px;font-weight:400}.tick input{width:16px}
+.set .pair{display:flex;flex-wrap:wrap;gap:18px 24px;padding-block:10px}.set .pair label{flex:1 1 200px}.set .co span{flex:1}.set .save{margin-top:31px}
+.set fieldset{border:0;padding:0;margin:0}.set legend{padding:0}.set .ticks{display:flex;flex-wrap:wrap;gap:10px 24px;padding-block:10px}.set .ticks .tick{flex:0 0 auto}
 .co .act{flex-wrap:nowrap}
-#toast{position:fixed;inset:auto 16px 16px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
-#toast[hidden]{display:none}#toast button{background:transparent;color:inherit;border-color:currentColor}
-@media(max-width:640px){.job{grid-template-columns:44px minmax(0,1fr)}.act{grid-column:2;justify-content:flex-start}.kit{grid-column:1/-1}.score{font-size:22px}}
+#toast{position:fixed;inset:auto 18px 18px;max-width:520px;margin:auto;background:var(--bark);color:var(--cream);border-radius:var(--r-card);padding:10px 10px 10px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#toast[hidden]{display:none}#toast button{border-color:var(--cream)}
+@media(max-width:640px){.job{grid-template-columns:48px minmax(0,1fr)}.act{grid-column:2;justify-content:flex-start}.kit{grid-column:1/-1}.score{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <header><div><h1>JobDibs</h1><span id="last" aria-live="polite">Loading…</span><button id="notify" hidden>Notify me</button><button id="scan">Check now</button></div></header>
 <main>
@@ -73,7 +92,7 @@ h2{font-size:20px;margin:24px 0 4px}
       <div class="pair"><label>Your years of experience<input id="yearsOfExperience" type="number" min="0" max="60" required></label><label>Of those, full-time<input id="fullTimeYears" type="number" min="0" max="60" step="0.5" required></label><label>Hide jobs asking for more than (years)<input id="maxYearsRequired" type="number" min="0" max="60" required></label></div>
       <div class="pair"><label>Currency<input id="currency" maxlength="3" required placeholder="EUR"></label><label>Lowest yearly pay you'd take<input id="salaryFloor" type="number" min="0" step="1000" required></label><label>Yearly pay you're aiming for<input id="salaryTarget" type="number" min="0" step="1000" required></label></div>
       <p class="meta">Pay is only compared when a job lists it in your currency. Jobs below your goal move down the list, but keep their score.</p>
-      <button class="main save">Save and check now</button>
+      <button class="save">Save and check now</button>
     </form>
   </section>
 </main>

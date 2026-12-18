@@ -5,187 +5,183 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JobDibs: see new jobs first, ranked by your chances</title>
 <meta name="description" content="JobDibs is a free, open-source job search tool that finds new jobs soon after they are posted, ranks them by your chance of an interview and prepares your application.">
+<meta name="theme-color" content="#100904">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
-<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="slab">
-  <nav class="container" aria-label="Main">
-    <a class="wordmark" href="#main" aria-label="JobDibs, back to the top">JobDibs</a>
+<header class="nav">
+  <a class="mark" href="#top" aria-label="JobDibs, back to the top">JobDibs</a>
+  <nav aria-label="Main">
     <ul>
-      <li class="hide-s"><a href="#compare">How it ranks</a></li>
-      <li class="hide-s"><a href="#needs">What you need</a></li>
-      <li><a class="btn" href="https://github.com/madhurjyabharadwaj/jobdibs">GitHub</a></li>
+      <li><a href="#morning">How it works</a></li>
+      <li><a href="#paste">Paste a link</a></li>
+      <li><a href="#start">Setup</a></li>
+      <li><a href="https://github.com/madhurjyabharadwaj/jobdibs">GitHub</a></li>
     </ul>
   </nav>
 </header>
 
+<p class="edge" aria-hidden="true">JobDibs 1.0 / free and open source</p>
+
 <main id="main">
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="container">
-      <div>
-        <h1 id="hero-title">Why apply on day three?</h1>
-        <p class="lead">JobDibs spots new jobs early and ranks your interview chances.</p>
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <p class="tag">See new jobs first. Apply before day three.</p>
+    <h1 id="hero-title" class="wordmark">JobDibs</h1>
+    <div class="trio">
+      <div class="col">
+        <p class="body">New jobs soon after they’re posted, ranked by your real chance of an interview. Then your application, ready to send.</p>
         <div class="actions">
-          <a class="btn btn--primary" href="https://github.com/madhurjyabharadwaj/jobdibs">Get it on GitHub</a>
-          <a class="btn" href="#compare">See how it ranks</a>
+          <a class="pill" href="https://github.com/madhurjyabharadwaj/jobdibs">Get it on GitHub</a>
+          <a class="ghost" href="#morning">How it works</a>
         </div>
       </div>
-      <figure>
-        <div class="screen card" data-slot="hero" data-kind="product" data-alt="Screenshot of the JobDibs Open tab with a few scored jobs, using sample data">
-          <div class="tabs-mock" aria-hidden="true"><span>Open</span><span>To prepare</span><span>Applied</span></div>
+      <figure class="object">
+        <div class="card list" aria-label="Example list of scored jobs">
+          <p class="card-head"><span>Open</span><span>3 new</span></p>
           <ol class="jobs">
-            <li class="job"><b>86</b><strong>Product Analyst</strong><span>Atelier Exemple, Paris, 2 hours ago <em>New</em></span><span>You’ve built the dashboards they describe.</span><span class="btn" aria-hidden="true">Prepare application</span></li>
-            <li class="job"><b>79</b><strong>Product Owner, Payments</strong><span>Banque Exemple, Paris, 5 hours ago <em>New</em></span><span>Payments is new to you.</span></li>
-            <li class="job"><b>71</b><strong>Data Analyst</strong><span>Studio Démo, Lyon, yesterday</span><span>They want fluent French.</span></li>
+            <li><b>4.3</b><span><strong>Product Analyst</strong><small>Atelier Exemple, Paris, 2 hours ago</small></span><em>New</em></li>
+            <li><b>3.9</b><span><strong>UX Researcher</strong><small>Studio Démo, Berlin, 5 hours ago</small></span><em>New</em></li>
+            <li><b>3.6</b><span><strong>Data Analyst</strong><small>Banque Exemple, remote, yesterday</small></span></li>
           </ol>
         </div>
-        <figcaption>Example list. Companies are made up.</figcaption>
       </figure>
+      <aside class="col info">
+        <p class="card-title">Free and open source. Runs on your own computer.</p>
+        <hr>
+        <p>Your CV and job list never leave it. Claude does the reading and writing.</p>
+      </aside>
     </div>
   </section>
 
-  <section class="section" id="morning" aria-labelledby="morning-title">
-    <div class="container">
-      <div class="head">
-        <h2 id="morning-title">What’s waiting each morning?</h2>
-        <p class="lead">It checks at 7:00 and 19:00, freshest first.</p>
-      </div>
+  <section class="reveal" id="morning" aria-labelledby="morning-title">
+    <h2 id="morning-title">What’s waiting each morning?</h2>
+    <div class="object">
       <div class="seg" role="tablist" aria-label="Tabs in JobDibs">
         <button type="button" role="tab" id="t-open" aria-controls="p-open" aria-selected="true">Open</button>
         <button type="button" role="tab" id="t-prep" aria-controls="p-prep" aria-selected="false" tabindex="-1">To prepare</button>
         <button type="button" role="tab" id="t-out" aria-controls="p-out" aria-selected="false" tabindex="-1">Filtered out</button>
       </div>
-      <div class="panel" role="tabpanel" id="p-open" aria-labelledby="t-open">
-        <div><h3>Open</h3><p>Matches from Welcome to the Jungle and every careers page you watch.</p></div>
-        <div class="screen tile" data-slot="open" data-kind="product" data-alt="Screenshot of the Open tab, sample data">
-          <ol class="jobs">
-            <li class="job"><b>82</b><strong>Business Analyst</strong><span>Exemple &amp; Fils, Paris, 40 minutes ago <em>New</em></span></li>
-            <li class="job"><b>74</b><strong>Product Manager, Growth</strong><span>Maison Démo, remote, 3 hours ago</span></li>
-            <li class="job"><b>68</b><strong>Product Owner</strong><span>Studio Démo, Paris, 6 hours ago</span></li>
-          </ol>
-        </div>
+      <div class="card" role="tabpanel" id="p-open" aria-labelledby="t-open">
+        <ol class="jobs">
+          <li><b>4.1</b><span><strong>Business Analyst</strong><small>Exemple &amp; Fils, Lyon, 40 minutes ago</small></span><em>New</em></li>
+          <li><b>3.8</b><span><strong>Product Manager, Growth</strong><small>Maison Démo, remote, 3 hours ago</small></span></li>
+          <li><b>3.5</b><span><strong>Product Owner</strong><small>Studio Démo, Lisbon, 6 hours ago</small></span></li>
+        </ol>
       </div>
-      <div class="panel" role="tabpanel" id="p-prep" aria-labelledby="t-prep">
-        <div><h3>To prepare</h3><p>Move a job here and Claude writes your application pack.</p></div>
-        <div class="screen tile">
-          <ol class="jobs">
-            <li class="job"><b>86</b><strong>Product Analyst</strong><span>Atelier Exemple, Paris</span><span class="reason">Pack ready: CV, answers, three people to write to</span></li>
-          </ol>
-        </div>
+      <div class="card" role="tabpanel" id="p-prep" aria-labelledby="t-prep">
+        <ol class="jobs">
+          <li><b>4.3</b><span><strong>Product Analyst</strong><small>Atelier Exemple, Paris</small><i>Pack ready: CV, answers, three people to write to</i></span></li>
+        </ol>
       </div>
-      <div class="panel" role="tabpanel" id="p-out" aria-labelledby="t-out">
-        <div><h3>Filtered out</h3><p>Set aside, each with its reason.</p></div>
-        <div class="screen tile">
-          <ol class="jobs">
-            <li class="job"><b>58</b><strong>Product Owner</strong><span>Exemple GmbH, Paris</span><span class="reason">Asks for fluent German</span></li>
-            <li class="job"><b>52</b><strong>Lead Data Analyst</strong><span>Démo Bank, Paris</span><span class="reason">Wants 8 years; you have 3</span></li>
-          </ol>
-        </div>
+      <div class="card" role="tabpanel" id="p-out" aria-labelledby="t-out">
+        <ol class="jobs">
+          <li><b>2.9</b><span><strong>Product Owner</strong><small>Exemple GmbH, Munich</small><i>Asks for fluent German</i></span></li>
+          <li><b>2.6</b><span><strong>Lead Data Analyst</strong><small>Démo Bank, Paris</small><i>Wants 8 years; you have 3</i></span></li>
+        </ol>
       </div>
     </div>
+    <p class="body">Twice a day it checks job sites and the careers pages of companies you pick. The freshest jobs you can actually get come first.</p>
   </section>
 
-  <section class="section--l" id="compare" aria-labelledby="compare-title">
-    <div class="container">
-      <div class="head">
-        <h2 id="compare-title">Why not just use job alerts?</h2>
-        <p class="lead">Alerts match titles. JobDibs reads postings against your CV.</p>
+  <section class="reveal" id="score" aria-labelledby="score-title">
+    <h2 id="score-title">The score is your chance of an interview.</h2>
+    <div class="object">
+      <div class="card score">
+        <p class="card-head"><span>Product Analyst, Atelier Exemple</span></p>
+        <p class="big">4.3<span>/5</span></p>
+        <dl>
+          <div><dt>Work you’ve done</dt><dd>4.5</dd></div>
+          <div><dt>Requirements met</dt><dd>4.0</dd></div>
+          <div><dt>Your level</dt><dd>4.5</dd></div>
+        </dl>
+        <hr>
+        <p class="why"><b>For you</b> You’ve built the dashboards they describe.</p>
+        <p class="why"><b>Against</b> They want Looker; you know Tableau.</p>
       </div>
-      <table class="compare">
-        <thead><tr><th scope="col"><span class="visually-hidden">What</span></th><th scope="col">Job alerts</th><th scope="col">JobDibs</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Ranked by</th><td data-label="Job alerts">Words in the title</td><td data-label="JobDibs">Your chance of an interview</td></tr>
-          <tr><th scope="row">Leaves out</th><td data-label="Job alerts">Nothing</td><td data-label="JobDibs">Visa refusals, missing languages, low pay</td></tr>
-          <tr><th scope="row">Gives you</th><td data-label="Job alerts">A link</td><td data-label="JobDibs">A ready application pack</td></tr>
-        </tbody>
-      </table>
     </div>
+    <p class="body">Job alerts match words in a title. JobDibs reads each posting against your CV. Jobs that refuse your visa, need a language you don’t speak or pay under your floor are set aside, with the reason.</p>
   </section>
 
-  <section class="section" id="pack" aria-labelledby="pack-title">
-    <div class="container">
-      <div class="head">
-        <h2 id="pack-title">Does it apply for me?</h2>
-        <p class="lead">No. It prepares everything. You press Submit.</p>
+  <section class="reveal" id="setup" aria-labelledby="setup-title">
+    <h2 id="setup-title">It asks before it searches.</h2>
+    <div class="object">
+      <div class="card ask">
+        <p class="card-head"><span>Day one</span><span>About ten minutes</span></p>
+        <dl>
+          <div><dt>Level</dt><dd><span>Junior</span><span class="on">Mid-level</span><span class="on">Senior</span><span>Lead</span></dd></div>
+          <div><dt>Contracts</dt><dd><span class="on">Permanent</span><span class="on">Fixed-term</span><span>Internship</span></dd></div>
+          <div><dt>Places</dt><dd><span class="on">Berlin</span><span class="on">Lisbon, Portugal</span></dd></div>
+          <div><dt>Way of working</dt><dd><span>On-site</span><span class="on">Hybrid</span><span class="on">Remote</span></dd></div>
+          <div><dt>Avoid</dt><dd><span class="on">Gambling</span></dd></div>
+        </dl>
       </div>
-      <ul class="grid4">
-        <li><h3>A one-page CV</h3><p>Your Word template, tuned.</p></li>
-        <li><h3>Form answers</h3><p>Ready to paste.</p></li>
-        <li><h3>A cover letter</h3><p>Only if the form asks.</p></li>
-        <li><h3>People to contact</h3><p>A note and email each.</p></li>
-      </ul>
     </div>
+    <p class="body">Roles, level, contracts, places, remote or not, visa, languages, pay and what to avoid. Every answer changes what you see.</p>
   </section>
 
-  <section class="section" id="paste" aria-labelledby="paste-title">
-    <div class="container paste">
-      <div class="screen well chat" data-slot="paste" data-kind="product" data-alt="Screenshot of Claude reading a pasted job link, sample data">
+  <section class="reveal" id="pack" aria-labelledby="pack-title">
+    <h2 id="pack-title">It prepares. You press Submit.</h2>
+    <div class="object">
+      <div class="card files">
+        <p class="card-head"><span>applications/2026-12-18-atelier-exemple</span></p>
+        <ul>
+          <li><strong>CV.docx</strong><small>One page, your own Word design</small></li>
+          <li><strong>Form answers</strong><small>Every question, ready to paste</small></li>
+          <li><strong>Cover letter</strong><small>Only if the form asks</small></li>
+          <li><strong>People to write to</strong><small>A note and an email each</small></li>
+        </ul>
+      </div>
+    </div>
+    <p class="body">Every claim comes from your own CVs. Nothing is invented, and nothing is sent for you.</p>
+  </section>
+
+  <section class="reveal" id="paste" aria-labelledby="paste-title">
+    <h2 id="paste-title">Found a job somewhere else?</h2>
+    <div class="object">
+      <div class="card chat">
         <p class="you">is this worth applying to? example.com/jobs/42</p>
         <p>Still open, posted 3 days ago.</p>
-        <p class="verdict"><b>78</b> Your analytics work fits. They want Looker; you know Tableau.</p>
+        <p><b>3.9</b> Your analytics work fits. They want Looker; you know Tableau.</p>
         <p>Want the pack?</p>
       </div>
-      <div>
-        <h2 id="paste-title">Found a job somewhere else?</h2>
-        <p class="lead">Paste its link. It checks the job is open, scores it and prepares it.</p>
-      </div>
     </div>
+    <p class="body">Paste its link into Claude. It checks the job is still open, scores it, and prepares it if you want.</p>
   </section>
 
-  <section class="section--s" id="needs" aria-labelledby="needs-title">
-    <div class="container split-rows">
-      <div class="head"><h2 id="needs-title">What do I need?</h2></div>
-      <dl class="rows">
-        <div><dt>Your computer</dt><dd>Built on Windows. Your data stays on it.</dd></div>
-        <div><dt>Node.js 22 or newer</dt><dd>Free. It runs JobDibs.</dd></div>
-        <div><dt>Claude Code</dt><dd>Ranks jobs, writes packs. Needs a paid Claude plan.</dd></div>
-        <div><dt>Your CVs</dt><dd>Claude merges your recent ones into one.</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="section close" id="get" aria-labelledby="get-title">
-    <div class="container">
-      <div>
-        <h2 id="get-title">Ready to call dibs?</h2>
+  <section class="reveal" id="start" aria-labelledby="start-title">
+    <h2 id="start-title">Ready to call dibs?</h2>
+    <div class="object">
+      <div class="card term">
+        <p class="card-head"><span>PowerShell</span></p>
         <ol>
-          <li>Install Node.js, Git and Claude Code.</li>
-          <li>Download it:<br><code>git clone https://github.com/madhurjyabharadwaj/jobdibs</code></li>
-          <li>Run <code>claude</code> in the folder and say “let’s start today”.</li>
+          <li><code>git clone https://github.com/<wbr>madhurjyabharadwaj/<wbr>jobdibs</code></li>
+          <li><code>cd jobdibs</code></li>
+          <li><code>claude</code></li>
+          <li><code class="said">let’s start today</code></li>
         </ol>
-        <div class="actions">
-          <a class="btn btn--primary" href="https://github.com/madhurjyabharadwaj/jobdibs">Get it on GitHub</a>
-          <a class="plain" href="https://github.com/madhurjyabharadwaj/jobdibs#install-step-by-step">Read the setup guide</a>
-        </div>
       </div>
-      <div class="screen well settings" data-slot="settings" data-kind="product" data-alt="Screenshot of the JobDibs Settings page, sample values">
-        <h3>Settings</h3>
-        <dl>
-          <div><dt>Roles</dt><dd><span class="chip">Product Manager</span><span class="chip">Data Analyst</span></dd></div>
-          <div><dt>Places</dt><dd><span class="chip">Berlin</span><span class="chip">Lisbon, Portugal</span></dd></div>
-          <div><dt>Contracts</dt><dd><span class="chip">Permanent</span><span class="chip">Fixed-term</span></dd></div>
-          <div><dt>Checks at</dt><dd><span class="chip">07:00</span><span class="chip">19:00</span></dd></div>
-        </dl>
+    </div>
+    <div class="col">
+      <p class="body">You need Node.js, Git and Claude Code, which needs a paid Claude plan. Built and tested on Windows.</p>
+      <div class="actions">
+        <a class="ghost" href="https://github.com/madhurjyabharadwaj/jobdibs#install-step-by-step">Read the setup guide</a>
       </div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <div class="container">
-    <p class="signoff">Made by <a href="https://github.com/madhurjyabharadwaj">Madhurjya Bharadwaj</a> in Paris, December 2026.</p>
-    <ul>
-      <li><a href="https://github.com/madhurjyabharadwaj/jobdibs">The code on GitHub</a></li>
-      <li><a href="https://github.com/madhurjyabharadwaj/jobdibs/blob/main/LICENSE">MIT licence</a></li>
-    </ul>
-    <small>Free and open source.</small>
-  </div>
+  <p class="credit">Made by <a href="https://github.com/madhurjyabharadwaj">Madhurjya Bharadwaj</a>, Paris, December 2026</p>
+  <ul>
+    <li><a href="https://github.com/madhurjyabharadwaj/jobdibs">The code on GitHub</a></li>
+    <li><a href="https://github.com/madhurjyabharadwaj/jobdibs/blob/main/LICENSE">MIT licence</a></li>
+  </ul>
+  <p class="legal">* Every company and job on this page is made up.</p>
 </footer>
 
 <script>
@@ -210,7 +206,5 @@
   show(tabs[0]);
 })();
 </script>
-<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
-document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
 </body>
 </html>
