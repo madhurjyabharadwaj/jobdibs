@@ -1,0 +1,1 @@
+{ "port": 4317, "maxAgeDays": 30, "ai": { "enabled": true, "model": "sonnet", "batchSize": 8, "maxPerScan": 40 } }

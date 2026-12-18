@@ -1,0 +1,11 @@
+{
+  "name": "jobdibs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "scan": "node scan.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" }
+}

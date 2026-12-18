@@ -1,0 +1,8 @@
+# Your own data (CV, settings, jobs, applications) stays on your computer
+me/
+# Local Claude settings
+.claude/settings.local.json
+node_modules/
+*.log
+# Design-tool working files
+.hallmark/

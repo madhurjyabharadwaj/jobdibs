@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JobDibs</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f1f3f4);--soft:light-dark(#56606a,#a5afb8);--line:light-dark(#dfe3e6,#2b3238);--fill:light-dark(#f2f4f5,#1b2126);--mark:#ffd84a;--link:light-dark(#0b57a4,#8fc2ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+main,header>div{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--mark);color:#101418}
+header>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-block:20px}
+h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.02em}
+#last{flex:1 1 260px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:currentColor}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+header button{background:transparent;border-color:#101418}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:12px}
+nav button{border:0;background:none;border-radius:0;flex:none;color:var(--soft);border-bottom:3px solid transparent}
+nav button[aria-current=true]{color:var(--ink);border-color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding-block:16px}
+.filters input{flex:1 1 200px}
+.notice{background:var(--fill);border-radius:6px;padding:12px 16px;margin-top:16px}
+.notice code{font-size:15px;background:var(--bg);padding:2px 6px;border-radius:4px}
+ol,ul{list-style:none;margin:0;padding:0}
+.job{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 16px;padding-block:16px;border-bottom:1px solid var(--line);align-items:start}
+.score{font-size:26px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.job a{color:var(--ink);font-size:18px;font-weight:650;text-decoration-color:var(--line);text-underline-offset:3px}.job a:hover{color:var(--link);text-decoration-color:currentColor}
+.meta,.why{margin:2px 0 0}.meta{color:var(--soft)}
+.fresh{background:var(--mark);color:#101418;font-weight:650;border-radius:4px;padding:1px 6px}
+.note{margin:4px 0 0;font-weight:600}
+.act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.kit{grid-column:2/-1;background:var(--fill);border-radius:6px;padding:12px 16px;margin-top:8px}.kit p{margin:0 0 8px}
+.empty{padding:48px 0;color:var(--soft)}
+#more{margin:20px 0 48px}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding-block:16px}label{display:grid;gap:4px;flex:1 1 220px}
+h2{font-size:20px;margin:24px 0 4px}
+.co{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:8px;overflow-wrap:anywhere}
+.grid{columns:260px;column-gap:32px;padding-bottom:48px}.grid li{break-inside:avoid;padding-block:4px}.grid a{color:inherit}
+.set{max-width:720px;padding-bottom:48px}.set form{display:block;padding:0}.set .row{display:flex;flex-wrap:wrap;gap:8px;padding-block:8px}.set .row input{flex:1 1 220px}
+.tick{display:flex;align-items:center;gap:8px}.tick input{width:auto}.set .pair{display:flex;flex-wrap:wrap;gap:12px 16px;padding-block:8px}.set .pair label{flex:1 1 200px}.set .co span{flex:1}.set .save{margin-top:28px}
+.co .act{flex-wrap:nowrap}
+#toast{position:fixed;inset:auto 16px 16px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#toast[hidden]{display:none}#toast button{background:transparent;color:inherit;border-color:currentColor}
+@media(max-width:640px){.job{grid-template-columns:44px minmax(0,1fr)}.act{grid-column:2;justify-content:flex-start}.kit{grid-column:1/-1}.score{font-size:22px}}
+</style>
+<header><div><h1>JobDibs</h1><span id="last" aria-live="polite">Loading…</span><button id="notify" hidden>Notify me</button><button id="scan">Check now</button></div></header>
+<main>
+  <div id="ai" class="notice" hidden></div><div id="problem" class="notice" hidden></div>
+  <nav id="tabs" aria-label="Lists"></nav>
+  <section id="jobs">
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search title or company" aria-label="Search title or company">
+      <select id="role" aria-label="Role"></select>
+      <select id="region" aria-label="Place"></select>
+      <select id="age" aria-label="Posted"><option value="">Any date</option><option value="1">Last 24 hours</option><option value="3">Last 3 days</option><option value="7">Last 7 days</option></select>
+    </div>
+    <ol id="list"></ol><button id="more" hidden>Show more</button>
+  </section>
+  <section id="companies" hidden>
+    <h2>Add a company</h2><p class="meta">JobDibs checks its careers page each time it looks for jobs.</p>
+    <form id="add"><label>Company name<input id="name" required maxlength="80"></label><label>Careers page or job link (optional)<input id="url" type="url" placeholder="https://"></label><label class="tick"><input id="isDream" type="checkbox"> Dream company: move its jobs up</label><button class="main">Add</button></form>
+    <h2>Dream companies</h2><p class="meta">Their jobs move up your list.</p>
+    <ul id="dream"></ul>
+    <h2 id="wh"></h2><p class="meta">Career pages checked directly. New ones are added as employers post matching jobs.</p>
+    <ul id="watched" class="grid"></ul>
+  </section>
+  <section id="settings" class="set" hidden>
+    <form id="prefs"><div id="lists"></div>
+      <h2>Experience and pay</h2>
+      <div class="pair"><label>Your years of experience<input id="yearsOfExperience" type="number" min="0" max="60" required></label><label>Of those, full-time<input id="fullTimeYears" type="number" min="0" max="60" step="0.5" required></label><label>Hide jobs asking for more than (years)<input id="maxYearsRequired" type="number" min="0" max="60" required></label></div>
+      <div class="pair"><label>Lowest yearly pay you'd take (€)<input id="salaryFloor" type="number" min="0" step="1000" required></label><label>Yearly pay you're aiming for (€)<input id="salaryTarget" type="number" min="0" step="1000" required></label></div>
+      <p class="meta">Pay is only compared when a job lists it in euros. Jobs below your goal move down the list, but keep their score.</p>
+      <button class="main save">Save and check now</button>
+    </form>
+  </section>
+</main>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script>
+{
+const $ = (id) => document.getElementById(id), DAY = 864e5;
+// Everything from job sites goes in as text, never as HTML.
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k != null && k !== false)); return n; };
+const link = (url, text) => el('a', { href: /^https:\/\//.test(url ?? '') ? url : '#', target: '_blank', rel: 'noopener noreferrer', textContent: text });
+const post = async (path, body = {}) => { const r = await fetch('/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
+const TABS = [['open', 'Open'], ['prepare', 'To prepare'], ['applied', 'Applied'], ['skipped', 'Skipped'], ['hidden', 'Filtered out'], ['companies', 'Companies'], ['settings', 'Settings']];
+const lastVisit = Number(localStorage.lastVisit || Date.now());
+let data = null, tab = 'open', limit = 40, known = null, toastTimer, draft = null;
+
+const ago = (t) => { const m = (Date.now() - t) / 6e4; return m < 2 ? 'just now' : m < 60 ? `${Math.round(m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} day${Math.round(m / 1440) === 1 ? '' : 's'} ago`; };
+const k = (n) => Math.round(n / 1000);
+const pay = (s) => !s ? null : (s.currency && s.currency !== 'EUR' ? s.currency + ' ' : '€') + (s.max && s.max !== s.min && s.min ? `${k(s.min)}–${k(s.max)}k` : `${k(s.max || s.min)}k`);
+
+function toast(text, undo) {
+  $('toast').hidden = false; $('toast').firstChild.textContent = text;
+  const b = $('toast').lastChild; b.hidden = !undo; b.onclick = () => { $('toast').hidden = true; undo(); };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 7000);
+}
+async function move(job, status, text) {
+  const before = job.tab === 'hidden' ? 'open' : job.tab, shown = job.tab;
+  try { await post('status', { id: job.id, status }); } catch (e) { return toast(e.message); }
+  job.tab = status; job.decidedAt = Date.now(); render();
+  if (text) toast(text, async () => { await post('status', { id: job.id, status: before }); job.tab = shown; render(); });
+}
+const button = (text, onclick, cls = '') => el('button', { textContent: text, onclick, className: cls });
+
+const verdict = (a) => el('div', { className: 'why' },
+  el('p', { className: 'why' }, el('b', { textContent: 'For you: ' }), a.match), el('p', { className: 'why' }, el('b', { textContent: 'Against you: ' }), a.gap),
+  el('p', { className: 'meta', textContent: `Work you've done ${a.work.toFixed(1)} · Requirements met ${a.requirements.toFixed(1)} · Level ${a.level.toFixed(1)}` }));
+
+function row(j) {
+  const fresh = j.postedAt && Date.now() - j.postedAt < DAY, isNew = j.firstSeen > lastVisit;
+  const meta = el('p', { className: 'meta' },
+    j.postedAt ? el('span', { className: fresh ? 'fresh' : '', textContent: `Posted ${ago(j.postedAt)}` }) : 'Date not given',
+    isNew ? ' · New since your last visit' : '', ` · ${[j.company, j.location, j.remote && 'Remote', j.contract, pay(j.salary)].filter(Boolean).join(' · ')}`);
+  const acts = {
+    open: [button('Skip', () => move(j, 'skipped', `Skipped ${j.company}`)), button('Prepare application', () => move(j, 'prepare', 'Moved to To prepare'), 'main')],
+    prepare: [button('Skip', () => move(j, 'skipped', `Skipped ${j.company}`)), button('I applied', () => move(j, 'applied', 'Marked as applied'), 'main')],
+    applied: [button('Move back', () => move(j, 'prepare'))], skipped: [button('Move back', () => move(j, 'open'))],
+    hidden: [button('Prepare anyway', () => move(j, 'prepare', 'Moved to To prepare'))],
+  }[j.tab];
+  const kit = j.tab === 'prepare' && el('div', { className: 'kit' },
+    el('p', { textContent: 'In the Claude app, open your JobDibs folder and paste this request. Claude writes your one-page CV, answers and cover letter. You review and submit.' }),
+    button('Copy request', async (e) => { await navigator.clipboard.writeText(`Prepare my application for ${j.title} at ${j.company} (job ${j.id}).`); e.target.textContent = 'Copied'; }));
+  return el('li', { className: 'job' },
+    el('span', { className: 'score', textContent: j.score.toFixed(1), title: `Chance of an interview, out of 5. ${j.byAi ? 'Claude read the posting against your CV.' : 'First guess from comparing words with your CV.'}` }),
+    el('div', {}, link(j.url, j.title), j.dream && el('span', { className: 'meta', textContent: ' · Dream company' }), meta,
+      j.tab === 'hidden' ? el('p', { className: 'why', textContent: j.hidden }) : j.ai ? verdict(j.ai) : el('p', { className: 'why' }, j.reason, el('span', { className: 'meta', textContent: ' · First guess, not read yet' })),
+      j.note && el('p', { className: 'note', textContent: j.note }),
+      j.closed && el('p', { className: 'note', textContent: 'This posting is no longer online' })),
+    el('div', { className: 'act' }, ...acts), kit);
+}
+
+function render() {
+  const count = (t) => t === 'settings' ? '' : t === 'companies' ? data.watched.length : data.jobs.filter((j) => j.tab === t).length;
+  $('tabs').replaceChildren(...TABS.map(([id, name]) => { const b = button(`${name} ${count(id)}`, () => { if (id !== 'settings') draft = null; tab = id; limit = 40; render(); }); b.setAttribute('aria-current', id === tab); return b; }));
+  $('jobs').hidden = tab === 'companies' || tab === 'settings'; $('companies').hidden = tab !== 'companies'; $('settings').hidden = tab !== 'settings';
+  const s = data.state;
+  $('scan').disabled = data.scanning; $('scan').textContent = data.scanning ? 'Checking…' : 'Check now';
+  $('last').textContent = s ? `Checked ${ago(s.finishedAt)}. ${s.companies} career pages and Welcome to the Jungle for ${data.settings.places.join(', ')}. Next check at ${new Date(data.nextCheck).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.` : data.ready ? 'First check running…' : 'Tell me what you want and the first check starts.';
+  const aiOff = s?.ai.enabled && s.ai.error;
+  $('ai').hidden = !aiOff;
+  if (aiOff) /auth|login|log in/i.test(s.ai.error)
+    ? $('ai').replaceChildren('Scores show your chance of an interview. Most are first guesses until Claude reads the posting. For that, say "let\'s start today" in your JobDibs folder in the Claude app. To have it happen on its own, run ', el('code', { textContent: 'claude auth login' }), ' once in a terminal.')
+    : $('ai').replaceChildren(`Claude could not score the new jobs, so they use simple rules. ${s.ai.error}`);
+  const trouble = [data.lastError, ...(s?.problems ?? [])].filter(Boolean);
+  $('problem').hidden = !trouble.length; $('problem').textContent = `The last check was incomplete. ${trouble.join('. ')}`;
+  const fresh = data.jobs.filter((j) => j.tab === 'open' && j.firstSeen > lastVisit).length;
+  document.title = fresh ? `(${fresh}) JobDibs` : 'JobDibs';
+  if (tab === 'companies') return companies();
+  if (tab === 'settings') return settings();
+  options('role', 'All roles', data.settings.roles.map((r) => [r, r])); options('region', 'All places', data.settings.places.map((p, i, all) => [p, p === 'France' && all.some((x) => x === 'Paris region') ? 'Rest of France' : p]));
+  const q = $('q').value.trim().toLowerCase(), days = Number($('age').value);
+  let jobs = data.jobs.filter((j) => j.tab === tab && (!q || `${j.title} ${j.company}`.toLowerCase().includes(q)) && (!$('role').value || j.role === $('role').value)
+    && (!$('region').value || j.place === $('region').value) && (!days || (j.postedAt && Date.now() - j.postedAt < days * DAY)));
+  if (tab !== 'open' && tab !== 'hidden') jobs.sort((a, b) => (b.decidedAt ?? 0) - (a.decidedAt ?? 0));
+  $('list').replaceChildren(...(jobs.length ? jobs.slice(0, limit).map(row) : [el('li', { className: 'empty', textContent: data.jobs.some((j) => j.tab === tab) ? 'No jobs match these filters.' : tab === 'prepare' ? 'Press Prepare application on a job and it appears here.' : 'Nothing here yet.' })]));
+  $('more').hidden = jobs.length <= limit; $('more').textContent = `Show more (${jobs.length - limit} left)`;
+}
+
+function options(id, all, items) {
+  const was = $(id).value;
+  $(id).replaceChildren(new Option(all, ''), ...items.map(([value, text]) => new Option(text, value)));
+  $(id).value = items.some(([v]) => v === was) ? was : '';
+}
+
+const LISTS = [
+  ['roles', 'Roles', 'Which jobs to look for. Any job title works, and the title never changes the score. Senior, internship and freelance titles are left out unless you add them.', 'Add a role, like Growth Product Manager', () => data.knownRoles],
+  ['places', 'Places', 'A city or a whole country. For a city that isn\'t suggested, add its country, like Ghent, Belgium.', 'Add a place, like Amsterdam', () => data.knownPlaces],
+  ['workRights', 'Countries where you can work without a visa', 'Jobs elsewhere score lower and say they need a visa sponsor. Jobs that refuse to sponsor are filtered out.', 'Add a country, or EU', () => []],
+  ['languages', 'Languages you speak fluently', 'Jobs that demand another language fluently are filtered out.', 'Add a language', () => []],
+  ['checkAt', 'Check times', 'If the computer is off at that time, the check runs when JobDibs is next open.', 'Add a time, like 07:00', () => []],
+];
+const NUMBERS = ['yearsOfExperience', 'fullTimeYears', 'maxYearsRequired', 'salaryFloor', 'salaryTarget'];
+// Edits stay in `draft` until saved, so the page refreshing itself never loses them.
+function settings() {
+  if (draft) return;
+  draft = structuredClone(data.settings);
+  for (const n of NUMBERS) $(n).value = draft[n];
+  lists();
+}
+function lists(focus) {
+  $('lists').replaceChildren(...LISTS.map(([key, title, help, hint, suggest]) => {
+    const name = `${key}-names`;
+    const input = el('input', { id: `${key}-new`, placeholder: hint, maxLength: 80 }); input.setAttribute('aria-label', hint); input.setAttribute('list', name);
+    const add = () => { const v = input.value.trim(); if (!v) return; if (!draft[key].some((x) => x.toLowerCase() === v.toLowerCase())) draft[key].push(v); lists(input.id); };
+    input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } };
+    const small = (text, label, fn) => { const b = button(text, fn); b.type = 'button'; b.setAttribute('aria-label', label); return b; };
+    return el('div', {}, el('h2', { textContent: title }), el('p', { className: 'meta', textContent: help }),
+      el('ul', {}, ...draft[key].map((v, i) => {
+        const n = key === 'places' && data.settings.places.includes(v) ? data.jobs.filter((j) => j.tab === 'open' && j.place === v).length : null;
+        return el('li', { className: 'co' }, el('span', {}, v, n != null && el('span', { className: 'meta', textContent: ` · ${n} open job${n === 1 ? '' : 's'}${v === 'France' && draft.places.includes('Paris region') ? ' outside Paris' : ''}` })),
+          el('div', { className: 'act' }, small('Remove', `Remove ${v}`, () => { draft[key].splice(i, 1); lists(input.id); })));
+      })),
+      el('div', { className: 'row' }, input, small('Add', `Add to ${title}`, add)),
+      el('datalist', { id: name }, ...suggest().map((s) => el('option', { value: s }))));
+  }));
+  if (focus) $(focus).focus();
+}
+
+function companies() {
+  $('dream').replaceChildren(...(data.dream.length ? data.dream.map((d) => el('li', { className: 'co' },
+    el('span', {}, d.url ? link(d.url, d.name) : d.name, el('span', { className: 'meta', textContent: d.url ? '' : ' · No readable careers page found. Its jobs still get a lift if they appear on Welcome to the Jungle.' })),
+    button('Remove', async () => { await post('removeDream', { name: d.name }); refresh(); }))) : [el('li', { className: 'meta', textContent: 'None yet. Add the companies you most want to work for.' })]));
+  $('wh').textContent = `Watched companies (${data.watched.length})`;
+  $('watched').replaceChildren(...[...data.watched].sort((a, b) => a.name.localeCompare(b.name)).map((c) => el('li', {}, link(c.url, c.name), c.yours && button('Remove', async () => { await post('removeCompany', { name: c.name }); refresh(); }), c.error && el('span', { className: 'meta', textContent: ' · could not be read last time' }))));
+}
+
+async function refresh() {
+  try { data = await (await fetch('/api/list')).json(); } catch { $('last').textContent = 'JobDibs has stopped. Open Start JobDibs to run it again.'; return; }
+  const open = data.jobs.filter((j) => j.tab === 'open');
+  if (known && window.Notification?.permission === 'granted') {
+    const fresh = open.filter((j) => !known.has(j.id) && j.score >= 3.8);
+    if (fresh.length) new Notification(fresh.length === 1 ? `${fresh[0].title}, ${fresh[0].company}` : `${fresh.length} new matching jobs`, { body: fresh.length === 1 ? (fresh[0].ai?.match ?? fresh[0].reason) : fresh.slice(0, 3).map((j) => `${j.title}, ${j.company}`).join('\n') });
+  }
+  known = new Set(open.map((j) => j.id));
+  if (!data.ready) tab = 'settings';
+  // Don't redraw under someone typing.
+  if (document.activeElement?.closest?.('#add') == null) render();
+  setTimeout(refreshLater, 0);
+}
+let timer; const refreshLater = () => { clearTimeout(timer); timer = setTimeout(refresh, data?.scanning ? 4000 : 60000); };
+
+for (const id of ['q', 'role', 'region', 'age']) $(id).oninput = () => { limit = 40; render(); };
+$('more').onclick = () => { limit += 40; render(); };
+$('scan').onclick = async () => { await post('scan'); refresh(); };
+$('notify').hidden = window.Notification?.permission !== 'default';
+$('notify').onclick = async () => { await Notification.requestPermission(); $('notify').hidden = true; };
+$('add').onsubmit = async (e) => {
+  e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Looking…';
+  const name = $('name').value, dream = $('isDream').checked;
+  try {
+    const r = await post(dream ? 'addDream' : 'addCompany', { name, url: $('url').value || null });
+    toast(dream && !r.found ? `Added ${name}, but I couldn't find a careers page I can read.` : `Added. Now watching ${name}'s careers page.`); e.target.reset();
+  } catch (x) { toast(x.message); }
+  b.disabled = false; b.textContent = 'Add'; document.activeElement.blur(); refresh();
+};
+$('prefs').onsubmit = async (e) => {
+  e.preventDefault();
+  // Something typed but not yet added still counts.
+  for (const [key] of LISTS) { const v = $(`${key}-new`).value.trim(); if (v && !draft[key].includes(v)) draft[key].push(v); }
+  try { await post('settings', { ...draft, ...Object.fromEntries(NUMBERS.map((n) => [n, $(n).value])) }); } catch (x) { lists(); return toast(x.message); }
+  draft = null; tab = 'open'; toast('Saved. Checking for jobs with your new settings.'); await refresh(); scrollTo(0, 0);
+};
+addEventListener('pagehide', () => { localStorage.lastVisit = Date.now(); });
+refresh();
+}
+</script>
+</html>
