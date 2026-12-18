@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { languageRequirement, yearsRequired, hiddenReason, jobKey, plainText } from '../lib/filter.mjs';
 import { placeOf, resolvePlace, countryCodes } from '../lib/places.mjs';
-import { roleOf as role, knownRoles, searchTerms } from '../lib/roles.mjs';
+import { roleOf as role, knownRoles, searchTerms, contractWanted } from '../lib/roles.mjs';
+import { fromWttj } from '../lib/sources.mjs';
 
 const roleOf = (t) => role(t, knownRoles());
 const regionOf = (l) => placeOf(l, ['Paris region', 'France'])?.label ?? null;
@@ -119,4 +120,46 @@ test('visa: only a refusal to sponsor hides a job abroad', () => {
   assert.match(job('GB', 'We are unable to sponsor visas for this role.'), /sponsor/);
   assert.equal(job('FR', 'We are unable to sponsor visas for this role.'), null);
   assert.equal(job('GB', 'Visa sponsorship available.'), null);
+});
+
+test('seniority: you pick the levels, and a plain title counts as mid-level', () => {
+  const pm = ['Product Manager'], senior = { seniority: ['Senior', 'Lead'] };
+  assert.equal(role('Senior Product Manager', pm, senior), 'Product Manager');
+  assert.equal(role('Lead Product Manager', pm, senior), 'Product Manager');
+  assert.equal(role('Product Manager', pm, senior), null);
+  assert.equal(role('Junior Product Manager', pm, { seniority: ['Junior'] }), 'Product Manager');
+  assert.equal(role('Junior Product Manager', pm), null, 'mid-level only unless you choose');
+  assert.equal(role('Senior Product Manager', ['Senior Product Manager']), 'Senior Product Manager', 'naming the level in the role still works');
+});
+
+test('contracts: internships, apprenticeships and freelance only when you choose them', () => {
+  const pm = ['Product Manager'];
+  assert.equal(role('Product Manager Intern', pm, { contracts: ['Internship'] }), 'Product Manager');
+  assert.equal(role('Alternance - Product Manager', pm, { contracts: ['Apprenticeship'] }), 'Product Manager');
+  assert.equal(role('Product Manager Intern', pm, { contracts: ['Apprenticeship'] }), null);
+  assert.equal(contractWanted('CDI', {}), true);
+  assert.equal(contractWanted('CDD', { contracts: ['Permanent'] }), false);
+  assert.equal(contractWanted('Internship', {}), false);
+  assert.equal(contractWanted(null, { contracts: ['Internship'] }), true, 'unknown is kept');
+});
+
+test('Welcome to the Jungle: contract and remote work are read', () => {
+  const h = (o) => fromWttj({ name: 'PM', slug: 'pm', organization: { slug: 'a', name: 'A' }, offices: [{ city: 'Berlin', country_code: 'DE' }], ...o }, ['DE']);
+  assert.equal(h({ contract_type: 'internship' }).contract, 'Internship');
+  assert.equal(h({ contract_type: 'full_time' }).contract, 'Permanent');
+  assert.equal(h({ remote: 'fulltime' }).workplace, 'Remote');
+  assert.equal(h({ remote: 'partial' }).workplace, 'Hybrid');
+  assert.equal(h({ remote: 'no' }).workplace, 'On-site');
+  assert.equal(h({ remote: 'unknown' }).workplace, null);
+});
+
+test('hidden: workplace, things to avoid and your currency', () => {
+  assert.match(hiddenReason({ workplace: 'On-site' }, { ...cfg, workplace: ['Remote', 'Hybrid'] }), /on-site/i);
+  assert.equal(hiddenReason({ workplace: null }, { ...cfg, workplace: ['Remote'] }), null, 'unknown is kept');
+  assert.match(hiddenReason({ company: 'Betway Ltd', text: '' }, { ...cfg, avoid: ['Betway'] }), /avoid Betway/);
+  assert.match(hiddenReason({ company: 'A', text: 'A leader in online gambling.' }, { ...cfg, avoid: ['gambling'] }), /gambling/);
+  assert.equal(hiddenReason({ company: 'A', text: 'Fun games.' }, { ...cfg, avoid: ['gambling'] }), null);
+  const usd = { ...cfg, currency: 'USD', salaryFloor: 120000 };
+  assert.match(hiddenReason({ salary: { max: 100000, currency: 'USD' } }, usd), /\$100k/);
+  assert.equal(hiddenReason({ salary: { max: 100000, currency: 'EUR' } }, usd), null, 'another currency is not compared');
 });

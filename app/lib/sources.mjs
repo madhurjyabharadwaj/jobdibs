@@ -62,8 +62,8 @@ export function fromWttj(h, countries = ['FR']) {
     title: h.name.trim(), company: h.organization.name?.trim() || h.organization.slug, location,
     url: `${WTTJ}/fr/companies/${h.organization.slug}/jobs/${h.slug}`,
     postedAt: h.published_at_timestamp ? h.published_at_timestamp * 1000 : null,
-    contract: h.contract_type === 'temporary' ? (inFrance ? 'CDD' : 'Fixed-term') : (inFrance ? 'CDI' : 'Permanent'),
-    remote: h.remote === 'fulltime',
+    contract: { full_time: inFrance ? 'CDI' : 'Permanent', temporary: inFrance ? 'CDD' : 'Fixed-term', internship: 'Internship', vie: 'Internship', apprenticeship: 'Apprenticeship', freelance: 'Freelance' }[h.contract_type ?? 'full_time'] ?? null,
+    remote: h.remote === 'fulltime', workplace: { fulltime: 'Remote', partial: 'Hybrid', punctual: 'Hybrid', no: 'On-site' }[h.remote] ?? null,
     salary: max ? { min: min || max, max, currency: h.salary_currency || 'EUR' } : min ? { min, currency: h.salary_currency || 'EUR' } : null,
     years: h.experience_level_minimum ? Math.ceil(h.experience_level_minimum) : yearsRequired(text),
     language: h.language || null, text,
@@ -71,17 +71,20 @@ export function fromWttj(h, countries = ['FR']) {
   };
 }
 
+const WTTJ_CONTRACTS = { Permanent: ['full_time'], 'Fixed-term': ['temporary'], Internship: ['internship', 'vie'], Apprenticeship: ['apprenticeship'], Freelance: ['freelance'] };
+
 /** Returns { jobs, complete }. `complete` is false if any query was cut short. */
 export async function searchWttj(cfg) {
   const { appId, apiKey } = await wttjKeys();
   const since = Math.floor((Date.now() - cfg.maxAgeDays * DAY) / 1000);
   const countries = [...new Set(cfg.places.map((p) => resolvePlace(p)?.country).filter(Boolean))];
   const byId = new Map();
+  const types = (cfg.contracts ?? ['Permanent', 'Fixed-term']).flatMap((c) => WTTJ_CONTRACTS[c] ?? []).map((t) => `contract_type:${t}`).join(' OR ');
   let complete = true;
   for (const query of searchTerms(cfg.roles)) {
     const params = new URLSearchParams({
       query, hitsPerPage: '1000', restrictSearchableAttributes: '["name"]',
-      filters: `(${countries.map((c) => `offices.country_code:${c}`).join(' OR ')}) AND (contract_type:full_time OR contract_type:temporary) AND published_at_timestamp > ${since}`,
+      filters: `(${countries.map((c) => `offices.country_code:${c}`).join(' OR ')}) AND (${types}) AND published_at_timestamp > ${since}`,
       attributesToHighlight: '[]',
       attributesToRetrieve: 'name,slug,organization,offices,remote,contract_type,published_at_timestamp,salary_yearly_minimum,salary_minimum,salary_maximum,salary_period,salary_currency,experience_level_minimum,language,summary,key_missions,profile',
     });
@@ -148,12 +151,13 @@ export async function readBoard(company, places) {
     const location = [...new Set([j.location, ...(j.locations ?? [])].filter(Boolean))].join('; ');
     const place = placeOf(location, places);
     if (!place) return [];
-    if (['internship', 'contract', 'part_time'].includes(j.employmentType)) return [];
+    if (j.employmentType === 'part_time') return [];
     const text = plainText(j.description);
     return [{
       source: 'Career page', title: j.title, company: company.name, location, url: j.url,
-      postedAt: j.postedAt ?? null, contract: j.employmentType === 'temporary' ? (place.country === 'FR' ? 'CDD' : 'Fixed-term') : null,
-      remote: j.workplaceType === 'remote', salary: j.salary ?? null, years: yearsRequired(text), language: null, text,
+      postedAt: j.postedAt ?? null,
+      contract: { temporary: place.country === 'FR' ? 'CDD' : 'Fixed-term', internship: 'Internship', contract: 'Freelance' }[j.employmentType] ?? null,
+      remote: j.workplaceType === 'remote', workplace: { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site' }[j.workplaceType] ?? null, salary: j.salary ?? null, years: yearsRequired(text), language: null, text,
     }];
   });
   return { jobs, complete: !raw.truncated };

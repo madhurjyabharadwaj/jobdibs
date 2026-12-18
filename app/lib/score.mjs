@@ -54,7 +54,7 @@ export const scoreOf = (job, cfg) => (job.ai ? total(job.ai, job, cfg) : job.rul
 export function rank(job, cfg, now = Date.now()) {
   const days = job.postedAt ? (now - job.postedAt) / 86400e3 : 99;
   const fresh = days < 1 ? 0.6 : days < 3 ? 0.4 : days < 7 ? 0.2 : days < 14 ? 0 : -0.3;
-  const pay = job.salary?.currency === 'EUR' ? job.salary.max ?? job.salary.min : null, low = pay && pay < cfg.salaryTarget;
+  const pay = job.salary?.currency === (cfg.currency ?? 'EUR') ? job.salary.max ?? job.salary.min : null, low = pay && pay < cfg.salaryTarget;
   return scoreOf(job, cfg) + fresh + (job.dream ? 0.5 : 0) - (low ? 0.3 : 0);
 }
 

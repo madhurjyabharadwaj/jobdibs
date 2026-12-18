@@ -18,22 +18,42 @@ const KNOWN = {
 };
 export const knownRoles = () => ['Product Manager', 'Product Owner', 'Product Analyst', 'Data Analyst', 'Business Analyst'];
 
-const EXCLUDED = [
-  /\b(senior|sr|staff|lead|principal|head|director|directeur|directrice|vp|group product|junior)\b/,
-  /\b(intern|interns|internship|stage|stagiaire|alternance|alternant|alternante|apprenti|apprentie|apprentissage|apprenticeship|apprentice|working student)\b/,
-  /\b(freelance|portage)\b/,
-  /\bproduct marketing\b/,
+export const LEVELS = ['Junior', 'Mid-level', 'Senior', 'Lead'], CONTRACTS = ['Permanent', 'Fixed-term', 'Internship', 'Apprenticeship', 'Freelance'];
+// Words that say a title's level or contract. A plain title counts as mid-level.
+const LEVEL_WORDS = [
+  ['Lead', /\b(staff|lead|principal|head|director|directeur|directrice|vp|group product)\b/],
+  ['Senior', /\b(senior|sr)\b/],
+  ['Junior', /\b(junior|jr|graduate|entry level)\b/],
 ];
+const CONTRACT_WORDS = [
+  ['Internship', /\b(intern|interns|internship|stage|stagiaire|working student)\b/],
+  ['Apprenticeship', /\b(alternance|alternant|alternante|apprenti|apprentie|apprentissage|apprenticeship|apprentice)\b/],
+  ['Freelance', /\b(freelance|portage)\b/],
+];
+const TRAPS = [/\bproduct marketing\b/];
+const levelsOf = (cfg) => cfg.seniority ?? ['Mid-level'], contractsOf = (cfg) => cfg.contracts ?? ['Permanent', 'Fixed-term'];
+
+/** Whether a job's contract, when the site says it, is one you want. */
+export function contractWanted(contract, cfg) {
+  const kind = { CDI: 'Permanent', CDD: 'Fixed-term' }[contract] ?? contract;
+  return !kind || contractsOf(cfg).includes(kind);
+}
+
 const words = (s) => fold(s).split(/[^a-z0-9+#]+/).filter((w) => w && !['of', 'and', 'the', 'de', 'des', 'du', 'et'].includes(w));
 
-/** The first wanted role this title fits, or null. */
-export function roleOf(title, wanted) {
+/** The first wanted role this title fits at a level and contract you chose, or null. */
+export function roleOf(title, wanted, cfg = {}) {
   const t = fold(title), has = new Set(words(title));
-  if (/\bVIE\b|\bV\.I\.E/.test(title)) return null;
+  const vie = /\bVIE\b|\bV\.I\.E/.test(title);
+  if (vie && !contractsOf(cfg).includes('Internship')) return null;
+  const [level, levelRe] = LEVEL_WORDS.find(([, re]) => re.test(t)) ?? ['Mid-level', null];
+  const contracts = CONTRACT_WORDS.filter(([, re]) => re.test(t));
   return wanted.find((role) => {
     const r = fold(role).trim();
-    // Asking for "Senior Product Manager" switches off the senior rule for that role.
-    if (EXCLUDED.some((re) => re.test(t) && !re.test(r))) return false;
+    // A role that names a level or contract ("Senior Product Designer", "Marketing Intern") allows it for that role.
+    if (!levelsOf(cfg).includes(level) && !levelRe?.test(r)) return false;
+    if (contracts.some(([kind, re]) => !contractsOf(cfg).includes(kind) && !re.test(r))) return false;
+    if (TRAPS.some((re) => re.test(t) && !re.test(r))) return false;
     return KNOWN[r] ? KNOWN[r].test(t) : words(role).length > 0 && words(role).every((w) => has.has(w));
   }) ?? null;
 }

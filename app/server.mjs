@@ -9,7 +9,7 @@ import { knownPlaces } from './lib/places.mjs';
 import { knownRoles } from './lib/roles.mjs';
 import { jobsView } from './lib/view.mjs';
 import { slots } from './lib/schedule.mjs';
-import { scan } from './scan.mjs';
+import { scan, addDream } from './scan.mjs';
 
 const { port } = config();
 const origins = [`http://localhost:${port}`, `http://127.0.0.1:${port}`];
@@ -25,10 +25,10 @@ let lastTry = load('state', {}).finishedAt ?? 0;
 const tick = () => { const cfg = config(); if (cfg.ready && lastTry < slots(cfg.checkAt).last) startScan(); };
 
 function view() {
-  const cfg = config(), { roles, places, workRights, languages, yearsOfExperience, fullTimeYears, maxYearsRequired, salaryFloor, salaryTarget, checkAt } = cfg;
+  const cfg = config(), { roles, seniority, contracts, places, workplace, workRights, languages, avoid, yearsOfExperience, fullTimeYears, maxYearsRequired, currency, salaryFloor, salaryTarget, checkAt } = cfg;
   return {
     jobs: jobsView(cfg), ready: cfg.ready, knownRoles: knownRoles(), knownPlaces: knownPlaces(),
-    settings: { roles, places, workRights, languages, yearsOfExperience, fullTimeYears, maxYearsRequired, salaryFloor, salaryTarget, checkAt },
+    settings: { roles, seniority, contracts, places, workplace, workRights, languages, avoid, yearsOfExperience, fullTimeYears, maxYearsRequired, currency, salaryFloor, salaryTarget, checkAt },
     state: load('state', null), scanning: !!scanning, lastError, nextCheck: slots(cfg.checkAt).next,
     dream: load('dream', []), watched: load('companies', []).map(({ name, url, error, addedBy }) => ({ name, url, error, yours: addedBy === 'you' })),
   };
@@ -48,15 +48,9 @@ const actions = {
     save('decisions', d);
   },
   addDream: async ({ name, url }) => {
-    name = String(name ?? '').trim().slice(0, 80);
-    if (!name) throw new Error('Type a company name');
-    const known = load('companies', []).find((c) => companyKey(c.name) === companyKey(name));
-    const board = (url && boardFromUrl(url)) || (known && { provider: known.provider, url: known.url }) || await findBoard(name, config().places);
-    const list = load('dream', []).filter((d) => companyKey(d.name) !== companyKey(name));
-    list.push({ name, ...board });
-    save('dream', list);
+    const result = await addDream(name, url);
     startScan();
-    return { found: !!board };
+    return result;
   },
   addCompany: async ({ name, url }) => {
     name = String(name ?? '').trim().slice(0, 80);

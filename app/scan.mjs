@@ -2,10 +2,10 @@
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { config, load, save, readCv } from './lib/store.mjs';
-import { searchWttj, readBoard, employerLink, boardFromUrl, smartRecruitersText, inBatches } from './lib/sources.mjs';
+import { searchWttj, readBoard, employerLink, boardFromUrl, findBoard, smartRecruitersText, inBatches } from './lib/sources.mjs';
 import { syncTracker } from './lib/tracker.mjs';
 import { hiddenReason, jobKey, companyKey, fold, yearsRequired } from './lib/filter.mjs';
-import { roleOf } from './lib/roles.mjs';
+import { roleOf, contractWanted } from './lib/roles.mjs';
 import { placeOf } from './lib/places.mjs';
 import { ruleScore, aiScore, rank } from './lib/score.mjs';
 
@@ -16,7 +16,7 @@ const idOf = (key) => createHash('sha1').update(key).digest('hex').slice(0, 12);
 export function merge(store, found, cfg, now = Date.now()) {
   let added = 0;
   for (const f of found) {
-    if (!roleOf(f.title, cfg.roles) || !placeOf(f.location, cfg.places)) continue;
+    if (!roleOf(f.title, cfg.roles, cfg) || !contractWanted(f.contract, cfg) || !placeOf(f.location, cfg.places)) continue;
     const id = idOf(jobKey(f));
     const old = store[id];
     if (!old && f.postedAt && now - f.postedAt > cfg.maxAgeDays * DAY) continue;
@@ -31,7 +31,7 @@ export function merge(store, found, cfg, now = Date.now()) {
       // Keep the earliest date: a later one is usually the same job advertised again.
       if (f.postedAt && (!old.postedAt || f.postedAt < old.postedAt)) old.postedAt = f.postedAt;
       if ((f.text?.length ?? 0) > (old.text?.length ?? 0)) Object.assign(old, { text: f.text, years: f.years ?? old.years });
-      old.salary ??= f.salary; old.contract ??= f.contract; old.wttj ??= f.wttj;
+      old.salary ??= f.salary; old.contract ??= f.contract; old.workplace ??= f.workplace; old.wttj ??= f.wttj;
     }
   }
   return added;
@@ -41,7 +41,7 @@ export function merge(store, found, cfg, now = Date.now()) {
 export function classify(store, cfg) {
   for (const job of Object.values(store)) {
     const place = placeOf(job.location, cfg.places);
-    Object.assign(job, { role: roleOf(job.title, cfg.roles), place: place?.label ?? null, country: place?.country ?? null });
+    Object.assign(job, { role: contractWanted(job.contract, cfg) ? roleOf(job.title, cfg.roles, cfg) : null, place: place?.label ?? null, country: place?.country ?? null });
     job.off = !job.pasted && (!job.role || !job.place);
   }
 }
@@ -64,13 +64,25 @@ export function addPasted(store, f, cfg, cv = '', now = Date.now()) {
   job.pasted = true;
   job.links['Pasted link'] ??= f.url;
   job.postedAt ??= typeof f.postedAt === 'string' ? Date.parse(f.postedAt) || null : f.postedAt ?? null;
-  for (const k of ['salary', 'contract', 'remote']) job[k] ??= f[k] ?? null;
+  for (const k of ['salary', 'contract', 'remote', 'workplace']) job[k] ??= f[k] ?? null;
   if ((f.text?.length ?? 0) > (job.text?.length ?? 0)) job.text = f.text;
   job.years = yearsRequired(job.text) ?? job.years ?? null;
   classify({ [id]: job }, cfg);
   job.hidden = hiddenReason(job, cfg);
   job.rule = ruleScore(job, cfg, cv);
   return { id, had };
+}
+
+/** Adds a dream company, with its careers page when one can be found. Returns { found }. */
+export async function addDream(name, url) {
+  name = String(name ?? '').trim().slice(0, 80);
+  if (!name) throw new Error('Type a company name');
+  const known = load('companies', []).find((c) => companyKey(c.name) === companyKey(name));
+  const board = (url && boardFromUrl(url)) || (known && { provider: known.provider, url: known.url }) || await findBoard(name, config().places);
+  const list = load('dream', []).filter((d) => companyKey(d.name) !== companyKey(name));
+  list.push({ name, ...board });
+  save('dream', list);
+  return { found: !!board };
 }
 
 export async function scan(log = console.log) {

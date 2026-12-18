@@ -101,18 +101,32 @@ In Claude, type:
 
 > let's start today
 
-Because nothing is set up yet, Claude interviews you first:
-- the roles you want (any role works, for example *UX Designer* or *Data Engineer*)
-- the places: cities or countries, for example *Berlin*, *Lisbon, Portugal* or *Netherlands*
-- where you can work without a visa, and which languages you speak fluently
-- your years of experience, and how many were full-time
-- the pay you won't go under, and the times to check for jobs
+Because nothing is set up yet, Claude interviews you first. Every answer changes what you see, so it takes about ten minutes.
 
-Then it asks for your recent CVs (drag the files into the chat) and merges them into one file it scores against, `me/cv.md`. That file is never sent to anyone. Give it your CV as a Word file too, saved as `me/cv-template.docx`, so tailored CVs keep your design.
+**Round 1: what to look for**
 
-Your answers go into a `me` folder next to `app`. Then JobDibs runs its first check, scores the jobs and shows you the best ones. You can change any answer later on the page's **Settings** tab.
+| It asks | What it changes |
+|---|---|
+| The roles you want (any title, like *UX Designer* or *Data Engineer*), and close titles you might miss | Which jobs are found |
+| Your level: junior, mid-level, senior, lead | Titles at other levels are left out |
+| Contracts: permanent, fixed-term, internship, apprenticeship, freelance | Other contracts are left out |
+| Places (*Berlin*, *Lisbon, Portugal*, *Netherlands*) and on-site, hybrid or remote | Where it looks, and which ways of working are kept |
+| Where you can work without a visa | Jobs elsewhere say they need a sponsor and score lower |
+| The languages you work in | Jobs that demand another language are filtered out |
+| Your years of experience, and how many were full-time | Your level in the score, and jobs asking for far more are filtered out |
+| Your currency, lowest pay and target pay | Lower pay is filtered out; pay under your target moves down |
+| Industries and companies to avoid | Those jobs are filtered out |
+| Companies you'd love to work for | Their jobs move up, and their careers pages are watched |
+| When to check for jobs | The twice-daily check |
+| Anything that changes your chances (a career change, a gap) | What the score takes into account |
 
-**Good to know:** senior, lead, junior, internship and freelance jobs are left out unless the role you give names them (*Senior Product Designer*, *Marketing Intern*).
+Then it asks for your recent CVs (drag the files into the chat) and merges them into one file it scores against, `me/cv.md`, asking you about anything vague or missing. That file is never sent to anyone. Give it your CV as a Word file too, so tailored CVs keep your design.
+
+Your answers go into a `me` folder next to `app`. Then JobDibs runs its first check, scores the jobs and shows you the best ones.
+
+**Round 2: so applications sound like you.** After your first jobs, and before your first application pack, Claude offers a second round: what you want next, what to lead with, links to include, facts forms ask for (notice period, right to work), your tone, past applications you liked, where you've already applied, and whether to write to people at the company.
+
+Change any answer later on the page's **Settings** tab, or tell Claude: *"let's update my setup"*.
 
 ## Every day after that
 
@@ -167,9 +181,9 @@ The job joins your list even if it's outside your usual roles or places, so you 
 | **To prepare** | Jobs you picked. Claude makes a pack for each one, then you mark it *I applied*. |
 | **Applied** | Your applications, newest first. |
 | **Skipped** | Jobs you passed on. *Move back* undoes it. |
-| **Filtered out** | Jobs set aside with the reason (visa, language, years, pay). *Prepare anyway* if you disagree. |
+| **Filtered out** | Jobs set aside with the reason (visa, language, years, pay, way of working, things you avoid). *Prepare anyway* if you disagree. |
 | **Companies** | The careers pages being watched. Add any company, and tick *Dream company* to lift its jobs. |
-| **Settings** | Roles, places, visa, languages, experience, pay and check times. |
+| **Settings** | Your round 1 answers: roles, level, contracts, places, way of working, visa, languages, things to avoid, experience, pay and check times. |
 
 ## How the score works
 

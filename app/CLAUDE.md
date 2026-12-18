@@ -14,10 +14,46 @@ Run commands from the folder that holds `app` and `me`. `node app/jobs.mjs` list
 4. `node app/jobs.mjs list 8`, then show the best ones: score, title, company, place, how long ago it was posted, what speaks for them and what speaks against. Say which are first guesses nobody has read yet. Say what's still waiting in `list prepare`. Also raise any recheck date in `me/profile.md` that has passed.
 5. Ask which ones to prepare today. They can click "Prepare application" on the page or tell you.
 
-If `check` says no roles or places are set, interview them first: roles, places, where they can work without a visa, languages, years of experience and how many were full-time, pay, check times. Save the answers to `me/settings.json` using the same names as `DEFAULTS` in `app/lib/store.mjs`, and build `me/cv.md` with them: one long document holding everything from their recent CVs, with an "Experience at a glance" table. It is never sent; one-page CVs pick from it. Ask for their CV as a Word file too and save it as `me/cv-template.docx`: tailored CVs are copies of it.
+If `check` says no roles or places are set, this is their first time: do round 1 of the setup interview below before anything else.
+
+## The setup interview
+Everything JobDibs does comes from these answers, so take the time. Ask a few questions at a time, in plain words, with examples, and say why each one matters. Offer a sensible default when they're unsure. Never fill in an answer they didn't give.
+
+### Round 1: what to look for (about ten minutes, before the first check)
+1. **Roles.** Which jobs? Any title works. Suggest close titles they might miss (Product Owner beside Product Manager, UX Researcher beside UX Designer) and add the ones they want.
+2. **Level:** Junior, Mid-level, Senior, Lead, one or more. A title with no level in it counts as mid-level, so most people want Mid-level plus their own level.
+3. **Contracts:** Permanent, Fixed-term, Internship, Apprenticeship, Freelance.
+4. **Places:** cities or countries, and the **way of working:** On-site, Hybrid, Remote. Remote jobs still need a place: the countries they can be employed in.
+5. **Work rights:** the countries where they can work without a visa ("EU" covers the EU). Jobs elsewhere say they need a sponsor and score lower.
+6. **Languages** they can work in. Jobs that demand another language fluently are filtered out.
+7. **Experience:** total years, and how many were full-time. Internships and apprenticeships count about half. Then the most years a job may ask for before it's hidden (suggest their years plus two).
+8. **Pay:** the currency, the lowest yearly pay they'd take, and what they're aiming for. Lower pay is filtered out; pay under the aim moves down the list.
+9. **Things to avoid:** industries (gambling, defence, tobacco) and companies (a former employer). Those jobs are filtered out with the reason.
+10. **Companies they'd love to work for.** Their jobs move up, and their careers pages are watched, which matters most outside France, where job sites list fewer jobs. Add each with `node app/jobs.mjs dream "<company>" [link]`; when no careers page is found, ask for a link to one of its jobs.
+11. **Check times:** when to look for new jobs (07:00 and 19:00 unless they prefer others).
+12. **Anything that changes their chances:** a career change, a gap, a visa in progress. One or two sentences; the scorer reads it.
+13. **Their CVs.** Ask them to drag in every recent CV (PDF or Word). Build `me/cv.md` from them: one long document holding everything, with an "Experience at a glance" table of each job's dates, type (full-time, internship, apprenticeship, freelance) and role. Where the CVs disagree or are vague (dates, numbers, what they did), ask. Never invent. It is never sent; one-page CVs pick from it. Ask for one CV as a Word file too and save it as `me/cv-template.docx`: tailored CVs are copies of it. If they have none, say tailored CVs will use a plain layout.
+
+Write the answers to `me/data/answers.json` using the names of `DEFAULTS` in `app/lib/store.mjs` (`about` for answer 12), and save them with `node app/jobs.mjs settings me/data/answers.json`. It checks them like the Settings page does: if it rejects one (an unknown city, say), ask again. Read back what it printed, then carry on with "Let's start today". If the first check finds few jobs, say so, and suggest more companies, nearby places or close titles.
+
+### Round 2: so applications sound like them
+Offer it once they've seen their first jobs. If it hasn't happened, do it before their first pack (or make the pack with what you have, if they'd rather). Save it to `me/profile.md`, under these headings:
+- **What they want next:** the kind of team, company size, industry and mission they're after, and why. Use it when you present jobs; it never changes the score.
+- **Story and strengths:** what they're proudest of, and what to lead with for each kind of role they want. Check every claim against `me/cv.md`.
+- **Links** to include: portfolio, GitHub, LinkedIn, personal site.
+- **Form facts:** notice period or earliest start date, how to word their right to work, whether they'd relocate, and how to answer pay questions. Facts they'd rather give themselves stay **NEEDS YOU**.
+- **Voice:** formal, warm or direct; the language each country's applications are written in; words they never use; anything never to mention.
+- **Networking:** whether they want messages to people at the company, whether a people database (such as Apollo) is connected, and how many credits per job you may use without asking.
+- **Dates to recheck:** a permit renewal, a graduation, a notice period ending.
+
+Also ask for:
+- applications or cover letters they were happy with, saved in `me/examples/`;
+- the companies they've already applied to, saved in `me/past-applications.md` as a table, `| # | Date | Company | Role | Link | Status |` with a status such as Applied, Interview or Rejected, so those jobs don't come back as new.
+
+They can redo either round at any time ("let's update my setup"). Change only what they change.
 
 ## Changing what it looks for
-"Also look in Amsterdam", "add Scrum Master", "stop showing data analyst roles": edit `me/settings.json`, or point them to the Settings page. Then `node app/jobs.mjs check --now` and report how many open jobs the new place or role has. If a new place has few, say so, and suggest adding companies there under Companies on the page.
+"Also look in Amsterdam", "add Scrum Master", "senior roles too", "remote only", "no more betting companies": edit `me/settings.json`, or point them to the Settings page. Then `node app/jobs.mjs check --now` and report how many open jobs the new place or role has. If a new place has few, say so, and suggest adding companies there under Companies on the page.
 
 ## A pasted job link
 A link from anywhere (LinkedIn, a friend, a company site), with or without "make a pack for this":

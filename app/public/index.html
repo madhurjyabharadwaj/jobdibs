@@ -40,7 +40,7 @@ h2{font-size:20px;margin:24px 0 4px}
 .co{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:8px;overflow-wrap:anywhere}
 .grid{columns:260px;column-gap:32px;padding-bottom:48px}.grid li{break-inside:avoid;padding-block:4px}.grid a{color:inherit}
 .set{max-width:720px;padding-bottom:48px}.set form{display:block;padding:0}.set .row{display:flex;flex-wrap:wrap;gap:8px;padding-block:8px}.set .row input{flex:1 1 220px}
-.tick{display:flex;align-items:center;gap:8px}.tick input{width:auto}.set .pair{display:flex;flex-wrap:wrap;gap:12px 16px;padding-block:8px}.set .pair label{flex:1 1 200px}.set .co span{flex:1}.set .save{margin-top:28px}
+.tick{display:flex;align-items:center;gap:8px}.tick input{width:auto}.set .pair{display:flex;flex-wrap:wrap;gap:12px 16px;padding-block:8px}.set .pair label{flex:1 1 200px}.set .co span{flex:1}.set .save{margin-top:28px}.set fieldset{border:0;padding:0;margin:0}.set legend{padding:0}.set .ticks{display:flex;flex-wrap:wrap;gap:8px 24px;padding-block:8px}.set .ticks .tick{flex:0 0 auto}
 .co .act{flex-wrap:nowrap}
 #toast{position:fixed;inset:auto 16px 16px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
 #toast[hidden]{display:none}#toast button{background:transparent;color:inherit;border-color:currentColor}
@@ -71,8 +71,8 @@ h2{font-size:20px;margin:24px 0 4px}
     <form id="prefs"><div id="lists"></div>
       <h2>Experience and pay</h2>
       <div class="pair"><label>Your years of experience<input id="yearsOfExperience" type="number" min="0" max="60" required></label><label>Of those, full-time<input id="fullTimeYears" type="number" min="0" max="60" step="0.5" required></label><label>Hide jobs asking for more than (years)<input id="maxYearsRequired" type="number" min="0" max="60" required></label></div>
-      <div class="pair"><label>Lowest yearly pay you'd take (€)<input id="salaryFloor" type="number" min="0" step="1000" required></label><label>Yearly pay you're aiming for (€)<input id="salaryTarget" type="number" min="0" step="1000" required></label></div>
-      <p class="meta">Pay is only compared when a job lists it in euros. Jobs below your goal move down the list, but keep their score.</p>
+      <div class="pair"><label>Currency<input id="currency" maxlength="3" required placeholder="EUR"></label><label>Lowest yearly pay you'd take<input id="salaryFloor" type="number" min="0" step="1000" required></label><label>Yearly pay you're aiming for<input id="salaryTarget" type="number" min="0" step="1000" required></label></div>
+      <p class="meta">Pay is only compared when a job lists it in your currency. Jobs below your goal move down the list, but keep their score.</p>
       <button class="main save">Save and check now</button>
     </form>
   </section>
@@ -167,22 +167,41 @@ function options(id, all, items) {
 }
 
 const LISTS = [
-  ['roles', 'Roles', 'Which jobs to look for. Any job title works, and the title never changes the score. Senior, internship and freelance titles are left out unless you add them.', 'Add a role, like Growth Product Manager', () => data.knownRoles],
+  ['roles', 'Roles', 'Which jobs to look for. Any job title works, and the title never changes the score.', 'Add a role, like Growth Product Manager', () => data.knownRoles],
   ['places', 'Places', 'A city or a whole country. For a city that isn\'t suggested, add its country, like Ghent, Belgium.', 'Add a place, like Amsterdam', () => data.knownPlaces],
   ['workRights', 'Countries where you can work without a visa', 'Jobs elsewhere score lower and say they need a visa sponsor. Jobs that refuse to sponsor are filtered out.', 'Add a country, or EU', () => []],
   ['languages', 'Languages you speak fluently', 'Jobs that demand another language fluently are filtered out.', 'Add a language', () => []],
+  ['avoid', 'Industries and companies to avoid', 'Jobs at these companies, or that mention these words, are filtered out with the reason.', 'Add one, like gambling', () => []],
   ['checkAt', 'Check times', 'If the computer is off at that time, the check runs when JobDibs is next open.', 'Add a time, like 07:00', () => []],
 ];
-const NUMBERS = ['yearsOfExperience', 'fullTimeYears', 'maxYearsRequired', 'salaryFloor', 'salaryTarget'];
+const CHOICES = {
+  seniority: ['Level', 'A title with no level in it, like “Product Manager”, counts as mid-level.', ['Junior', 'Mid-level', 'Senior', 'Lead']],
+  contracts: ['Contracts', 'When a job site says the contract type, only these are kept.', ['Permanent', 'Fixed-term', 'Internship', 'Apprenticeship', 'Freelance']],
+  workplace: ['Way of working', 'Jobs that don’t say are always kept.', ['On-site', 'Hybrid', 'Remote']],
+};
+const ORDER = ['roles', 'seniority', 'contracts', 'places', 'workplace', 'workRights', 'languages', 'avoid', 'checkAt'];
+const INPUTS = ['yearsOfExperience', 'fullTimeYears', 'maxYearsRequired', 'currency', 'salaryFloor', 'salaryTarget'];
 // Edits stay in `draft` until saved, so the page refreshing itself never loses them.
 function settings() {
   if (draft) return;
   draft = structuredClone(data.settings);
-  for (const n of NUMBERS) $(n).value = draft[n];
+  for (const n of INPUTS) $(n).value = draft[n];
   lists();
 }
+function choice(key) {
+  const [title, help, options] = CHOICES[key];
+  return el('fieldset', {}, el('legend', {}, el('h2', { textContent: title })), el('p', { className: 'meta', textContent: help }),
+    el('div', { className: 'ticks' }, ...options.map((o) => {
+      const box = el('input', { type: 'checkbox', checked: draft[key].includes(o) });
+      box.onchange = () => { draft[key] = options.filter((x) => (x === o ? box.checked : draft[key].includes(x))); };
+      return el('label', { className: 'tick' }, box, o);
+    })));
+}
 function lists(focus) {
-  $('lists').replaceChildren(...LISTS.map(([key, title, help, hint, suggest]) => {
+  $('lists').replaceChildren(...ORDER.map((key) => CHOICES[key] ? choice(key) : LISTS.find((l) => l[0] === key)).map((x) => x instanceof Node ? x : list(...x)));
+  if (focus) $(focus).focus();
+}
+function list(key, title, help, hint, suggest) {
     const name = `${key}-names`;
     const input = el('input', { id: `${key}-new`, placeholder: hint, maxLength: 80 }); input.setAttribute('aria-label', hint); input.setAttribute('list', name);
     const add = () => { const v = input.value.trim(); if (!v) return; if (!draft[key].some((x) => x.toLowerCase() === v.toLowerCase())) draft[key].push(v); lists(input.id); };
@@ -196,8 +215,6 @@ function lists(focus) {
       })),
       el('div', { className: 'row' }, input, small('Add', `Add to ${title}`, add)),
       el('datalist', { id: name }, ...suggest().map((s) => el('option', { value: s }))));
-  }));
-  if (focus) $(focus).focus();
 }
 
 function companies() {
@@ -241,7 +258,7 @@ $('prefs').onsubmit = async (e) => {
   e.preventDefault();
   // Something typed but not yet added still counts.
   for (const [key] of LISTS) { const v = $(`${key}-new`).value.trim(); if (v && !draft[key].includes(v)) draft[key].push(v); }
-  try { await post('settings', { ...draft, ...Object.fromEntries(NUMBERS.map((n) => [n, $(n).value])) }); } catch (x) { lists(); return toast(x.message); }
+  try { await post('settings', { ...draft, ...Object.fromEntries(INPUTS.map((n) => [n, $(n).value])) }); } catch (x) { lists(); return toast(x.message); }
   draft = null; tab = 'open'; toast('Saved. Checking for jobs with your new settings.'); await refresh(); scrollTo(0, 0);
 };
 addEventListener('pagehide', () => { localStorage.lastVisit = Date.now(); });

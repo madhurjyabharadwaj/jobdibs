@@ -1,10 +1,10 @@
 // Commands Claude uses in chat. They work on the same list as the page. Run `node app/jobs.mjs` to see them.
 import { readFileSync } from 'node:fs';
-import { config, load, save, readCv } from './lib/store.mjs';
+import { config, load, save, readCv, saveSettings } from './lib/store.mjs';
 import { jobsView } from './lib/view.mjs';
 import { brief, forScoring, cleanScore } from './lib/score.mjs';
 import { slots } from './lib/schedule.mjs';
-import { scan, addPasted } from './scan.mjs';
+import { scan, addPasted, addDream } from './scan.mjs';
 
 const [command, ...args] = process.argv.slice(2), cfg = config(), origin = `http://localhost:${cfg.port}`;
 const api = async (path, init) => (await fetch(`${origin}/api/${path}`, { ...init, headers: { origin, 'content-type': 'application/json' }, signal: AbortSignal.timeout(10000) })).json();
@@ -46,6 +46,16 @@ const commands = {
     save('scores', scores);
     console.log(`Saved ${ok.length} of ${given.length} scores`);
   },
+  settings() {
+    saveSettings(JSON.parse(readFileSync(args[0], 'utf8')));
+    const c = config();
+    console.log(`Saved. Looking for ${c.roles.join(', ')} (${c.seniority.join(', ')}; ${c.contracts.join(', ')}) in ${c.places.join(', ')} (${c.workplace.join(', ')}).`);
+  },
+  async dream() {
+    if (!args[0]) fail('Usage: dream "<company>" [careers page or job link]');
+    const { found } = await addDream(args[0], args[1]);
+    console.log(found ? `${args[0]} is a dream company, and its careers page is watched.` : `${args[0]} is a dream company. No readable careers page was found, so its jobs only get a lift when they appear on job sites. A link to one of its jobs fixes that.`);
+  },
   add() {
     const store = load('jobs', {}), { id, had } = addPasted(store, JSON.parse(readFileSync(args[0], 'utf8')), cfg, readCv(cfg));
     save('jobs', store);
@@ -67,6 +77,8 @@ list [tab] [n]         best jobs first; tab is open, prepare, applied, skipped o
 read <id>              everything known about one job
 toscore [n] [role]     scoring guide and the jobs Claude hasn't scored
 score <file.json>      save scores: [{ id, work, requirements, level, match, gap, languageRequired }]
+settings <file.json>   save the setup answers, checked like the Settings page
+dream "<company>" [url] lift a company's jobs and watch its careers page
 add <file.json>        a job from a pasted link: { title, company, location, url, text, postedAt }
 mark <id> <status>     open, prepare, applied or skipped`);
 } else await commands[command]();

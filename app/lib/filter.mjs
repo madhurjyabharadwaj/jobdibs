@@ -78,11 +78,19 @@ export function hiddenReason(job, cfg) {
   if (job.ai?.language && !cfg.languages.includes(job.ai.language)) return `Asks for fluent ${job.ai.language}, according to Claude`;
   if (needsVisa(job, cfg) && NO_SPONSOR.test(fold(job.text))) return 'Says it does not sponsor visas, and you would need one there';
   if (job.years && job.years > cfg.maxYearsRequired) return `Asks for ${job.years}+ years of experience`;
-  if (job.salary?.max && (job.salary.currency || 'EUR') === 'EUR' && job.salary.max >= 15000 && job.salary.max < cfg.salaryFloor) {
-    return `Pays at most €${Math.round(job.salary.max / 1000)}k, below your €${cfg.salaryFloor / 1000}k floor`;
+  const currency = cfg.currency ?? 'EUR';
+  if (job.salary?.max && (job.salary.currency || 'EUR') === currency && job.salary.max >= 15000 && job.salary.max < cfg.salaryFloor) {
+    return `Pays at most ${money(job.salary.max, currency)}, below your ${money(cfg.salaryFloor, currency)} floor`;
+  }
+  if (job.workplace && cfg.workplace && !cfg.workplace.includes(job.workplace)) return `It's ${job.workplace.toLowerCase()}, and you asked for ${cfg.workplace.join(' or ').toLowerCase()}`;
+  for (const a of cfg.avoid ?? []) {
+    if (companyKey(a) && companyKey(a) === companyKey(job.company ?? '')) return `You asked to avoid ${a}`;
+    if (new RegExp(`\\b${fold(a).replace(/[^a-z0-9 ]/g, '.')}\\b`).test(fold(`${job.title ?? ''} ${job.text ?? ''}`))) return `Mentions “${a}”, which you asked to avoid`;
   }
   return null;
 }
+
+const money = (n, currency) => new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(Math.round(n / 1000)) + 'k';
 
 export const companyKey = (name) => fold(name).replace(/\b(sas|sa|sarl|group|groupe|france|inc|ltd)\b/g, '').replace(/[^a-z0-9]/g, '');
 
