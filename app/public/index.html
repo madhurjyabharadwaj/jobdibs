@@ -81,6 +81,7 @@ h2{font-size:20px;font-weight:700;margin:30px 0 4px}
       <select id="role" aria-label="Role"></select>
       <select id="region" aria-label="Place"></select>
       <select id="age" aria-label="Posted"><option value="">Any date</option><option value="1">Last 24 hours</option><option value="3">Last 3 days</option><option value="7">Last 7 days</option></select>
+      <select id="sort" aria-label="Sort"><option value="">Best first</option><option value="score">Highest score</option><option value="new">Newest first</option><option value="place">Place, A to Z</option><option value="company">Company, A to Z</option></select>
     </div>
     <ol id="list"></ol><button id="more" hidden>Show more</button>
   </section>
@@ -158,6 +159,9 @@ function row(j) {
     el('div', { className: 'act' }, ...acts), kit);
 }
 
+// Ties fall back to the higher score. Jobs without a date or place go last.
+const byText = (k) => (a, b) => (!a[k] - !b[k]) || (a[k] ?? '').localeCompare(b[k] ?? '', 'fr', { sensitivity: 'base' }) || b.score - a.score;
+const SORTS = { score: (a, b) => b.score - a.score, new: (a, b) => (b.postedAt ?? 0) - (a.postedAt ?? 0) || b.score - a.score, place: byText('location'), company: byText('company') };
 function render() {
   const count = (t) => t === 'settings' ? '' : t === 'companies' ? data.watched.length : data.jobs.filter((j) => j.tab === t).length;
   $('tabs').replaceChildren(...TABS.map(([id, name]) => { const b = button(`${name} ${count(id)}`, () => { if (id !== 'settings') draft = null; tab = id; limit = 40; render(); }); b.setAttribute('aria-current', id === tab); return b; }));
@@ -181,6 +185,7 @@ function render() {
   let jobs = data.jobs.filter((j) => j.tab === tab && (!q || `${j.title} ${j.company}`.toLowerCase().includes(q)) && (!$('role').value || j.role === $('role').value)
     && (!$('region').value || j.place === $('region').value) && (!days || (j.postedAt && Date.now() - j.postedAt < days * DAY)));
   if (tab !== 'open' && tab !== 'hidden') jobs.sort((a, b) => (b.decidedAt ?? 0) - (a.decidedAt ?? 0));
+  if (SORTS[$('sort').value]) jobs.sort(SORTS[$('sort').value]);
   $('list').replaceChildren(...(jobs.length ? jobs.slice(0, limit).map(row) : [el('li', { className: 'empty', textContent: data.jobs.some((j) => j.tab === tab) ? 'No jobs match these filters.' : tab === 'prepare' ? 'Press Prepare application on a job and it appears here.' : 'Nothing here yet.' })]));
   $('more').hidden = jobs.length <= limit; $('more').textContent = `Show more (${jobs.length - limit} left)`;
 }
@@ -265,7 +270,7 @@ async function refresh() {
 }
 let timer; const refreshLater = () => { clearTimeout(timer); timer = setTimeout(refresh, data?.scanning ? 4000 : 60000); };
 
-for (const id of ['q', 'role', 'region', 'age']) $(id).oninput = () => { limit = 40; render(); };
+for (const id of ['q', 'role', 'region', 'age', 'sort']) $(id).oninput = () => { limit = 40; render(); };
 $('more').onclick = () => { limit += 40; render(); };
 $('scan').onclick = async () => { await post('scan'); refresh(); };
 $('notify').hidden = window.Notification?.permission !== 'default';
