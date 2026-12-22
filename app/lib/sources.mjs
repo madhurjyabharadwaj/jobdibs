@@ -115,6 +115,8 @@ export function boardFromUrl(link) {
   const slug = (s) => (s && /^[\w.%-]+$/.test(s) ? s : null);
   const at = (provider, url) => ({ provider, url });
   if (/^(www\.)?google\.com$/.test(host) && u.pathname.startsWith('/about/careers')) return at('google', ownSiteUrl.google);
+  if (/^(www\.)?amazon\.jobs$/.test(host)) return at('amazon', ownSiteUrl.amazon);
+  if (/^(jobs|opportunities)\.bendingspoons\.com$/.test(host)) return at('bending spoons', ownSiteUrl['bending spoons']);
   if (/^(job-)?boards(\.eu)?\.greenhouse\.io$/.test(host)) {
     const s = seg[0] === 'embed' ? slug(u.searchParams.get('for')) : slug(seg[0]);
     return s && at('greenhouse', `https://${host}/${s}`);

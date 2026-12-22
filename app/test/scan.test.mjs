@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { merge, markClosed, classify, addPasted } from '../scan.mjs';
 import { boardFromUrl, fromWttj } from '../lib/sources.mjs';
-import { googleJobs } from '../lib/own-sites.mjs';
+import { googleJobs, amazonJob, bendingSpoonsJobs } from '../lib/own-sites.mjs';
 import { aiScore, rank, ruleScore, total, cleanScore } from '../lib/score.mjs';
 
 const now = Date.UTC(2026, 11, 17), DAY = 86400e3, cfg = { maxAgeDays: 30, yearsOfExperience: 4, fullTimeYears: 2, about: '', salaryFloor: 45000, salaryTarget: 50000, roles: ['Product Manager', 'Product Owner', 'Product Analyst', 'Data Analyst', 'Business Analyst'], places: ['Paris region', 'France'], workCountries: ['FR'], workRights: ['France'], languages: ['English'] };
@@ -127,6 +127,25 @@ test('reads the jobs inside a Google results page', () => {
   assert.equal(total, 1);
   assert.deepEqual(jobs[0], { title: 'Product Manager', url: 'https://www.google.com/about/careers/applications/jobs/results/42', locations: ['Paris, France'], postedAt: 1797341786000, description: '<p>About</p>\n<li>Build</li>\n<li>3 years</li>' });
   assert.throws(() => googleJobs('<html></html>'), /may have changed/);
+});
+
+test('Amazon and Bending Spoons career pages are recognised', () => {
+  assert.equal(boardFromUrl('https://www.amazon.jobs/en/jobs/10635247/product-manager').provider, 'amazon');
+  assert.equal(boardFromUrl('https://jobs.bendingspoons.com/positions/1').provider, 'bending spoons');
+  assert.equal(boardFromUrl('https://www.amazon.fr/dp/123'), null);
+});
+
+test('reads an Amazon search result', () => {
+  const place = (city, country) => JSON.stringify({ normalizedCityName: city, normalizedCountryName: country });
+  assert.deepEqual(amazonJob({ title: 'Product Manager', job_path: '/en/jobs/1/product-manager', posted_date: 'December 22, 2026', locations: [place('Clichy', 'France'), place('Dubai', 'United Arab Emirates')], description: 'Build', basic_qualifications: '3 years', preferred_qualifications: null }),
+    { title: 'Product Manager', url: 'https://www.amazon.jobs/en/jobs/1/product-manager', locations: ['Clichy, France', 'Dubai, United Arab Emirates'], postedAt: Date.UTC(2026, 11, 22), description: 'Build\n3 years' });
+});
+
+test("reads the jobs inside Bending Spoons' careers page, without closed ones or events", () => {
+  const job = { id: '1', status: 'active', isEvent: false, jobTitle: 'Product manager', officeLocations: [{ title: 'Milan (Italy)' }], additionalRemoteWorkCountries: [{ name: 'France' }], highLevelDescription: 'Join', responsibilities: ['Ship'], requirements: [{ title: 'Drive', description: 'Own it.' }] };
+  const html = `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { list: [job, { ...job, status: 'closed' }, { ...job, isEvent: true }] } } })}</script>`;
+  assert.deepEqual(bendingSpoonsJobs(html), [{ title: 'Product manager', url: 'https://opportunities.bendingspoons.com/positions/1', locations: ['Milan (Italy)', 'France'], postedAt: null, description: 'Join\nShip\nDrive. Own it.' }]);
+  assert.throws(() => bendingSpoonsJobs('<html></html>'), /may have changed/);
 });
 
 test('a pasted job stays whatever its role, place or age, and a check never closes it', () => {
