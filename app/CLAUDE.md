@@ -3,7 +3,7 @@
 A personal job search tool. The person using it wants to see matching jobs soon after they are posted and send strong, honest applications. Write to them in plain language.
 
 - `app/` is the product and may become public. Never put anything personal in it.
-- `me/` is private: `settings.json`, `profile.md`, `cv.md`, `cv-template.docx`, `examples/` (past applications they were happy with), `applications/` (one folder per job) and `data/`.
+- `me/` is private: `settings.json`, `profile.md`, `cv.md`, `cv-template.docx`, `examples/` (past applications they were happy with), `applications/` (one folder per job, in `jobs/` or `internships/`) and `data/`.
 
 Run commands from the folder that holds `app` and `me`. `node app/jobs.mjs` lists them all.
 
@@ -22,7 +22,7 @@ Everything JobDibs does comes from these answers, so take the time. Ask a few qu
 ### Round 1: what to look for (about ten minutes, before the first check)
 1. **Roles.** Which jobs? Any title works. Suggest close titles they might miss (Product Owner beside Product Manager, UX Researcher beside UX Designer) and add the ones they want.
 2. **Level:** Junior, Mid-level, Senior, Lead, one or more. A title with no level in it counts as mid-level, so most people want Mid-level plus their own level.
-3. **Contracts:** Permanent, Fixed-term, Internship, Apprenticeship, Freelance.
+3. **Contracts:** Permanent, Fixed-term, Internship, Apprenticeship, Freelance. Only if they choose Internship, also ask which of their roles they'd take an internship in (`internshipRoles`; empty means all of them), and whether end-of-studies and 6-month internships should come first (`endOfStudiesFirst`, off unless they want it).
 4. **Places:** cities or countries, and the **way of working:** On-site, Hybrid, Remote. Remote jobs still need a place: the countries they can be employed in.
 5. **Work rights:** the countries where they can work without a visa ("EU" covers the EU). Jobs elsewhere say they need a sponsor and score lower.
 6. **Languages** they can work in. Jobs that demand another language fluently are filtered out.
@@ -70,7 +70,7 @@ A job moved to "To prepare" is the request: make its full pack without asking fi
 1. `node app/jobs.mjs read <id>`, then open the job link and confirm it's still open. If `me/past-applications.md` shows they applied to this company before, say so first.
 2. Read the real application form and list every question, whether it's required, and whether a cover letter is asked for. If the form can't be read, ask them to paste the questions. Never guess them. Don't sign in, create accounts or get around bot checks.
 3. Read `me/cv.md`, `me/profile.md` and everything in `me/examples/` before writing. The examples set the standard and the voice.
-4. Make the pack in `me/applications/<date>-<company>-<role>/`, and show everything except the CV in the chat too:
+4. Make the pack in `me/applications/jobs/<date>-<company>-<role>/` (`internships/` for an internship or stage), and show everything except the CV in the chat too:
    - The CV, one page, as a copy of `me/cv-template.docx` with only the content changed. Render it to check that it's one page and looks right.
    - `pack.md`: every form question with an answer ready to paste, the cover letter if asked for, and the networking part below.
 5. Check each claim and number against `me/cv.md`. Use the strongest wording it supports, and never invent anything. Mark salary, work authorisation, demographic questions and anything only they can know as **NEEDS YOU**.

@@ -2,6 +2,7 @@
 
 import { fold } from './fold.mjs';
 import { placeOf } from './places.mjs';
+import { isInternship } from './roles.mjs';
 
 export { fold };
 
@@ -79,7 +80,8 @@ export function hiddenReason(job, cfg) {
   if (needsVisa(job, cfg) && NO_SPONSOR.test(fold(job.text))) return 'Says it does not sponsor visas, and you would need one there';
   if (job.years && job.years > cfg.maxYearsRequired) return `Asks for ${job.years}+ years of experience`;
   const currency = cfg.currency ?? 'EUR';
-  if (job.salary?.max && (job.salary.currency || 'EUR') === currency && job.salary.max >= 15000 && job.salary.max < cfg.salaryFloor) {
+  // Internships have no pay floor.
+  if (job.salary?.max && !isInternship(job) && (job.salary.currency || 'EUR') === currency && job.salary.max >= 15000 && job.salary.max < cfg.salaryFloor) {
     return `Pays at most ${money(job.salary.max, currency)}, below your ${money(cfg.salaryFloor, currency)} floor`;
   }
   if (job.workplace && cfg.workplace && !cfg.workplace.includes(job.workplace)) return `It's ${job.workplace.toLowerCase()}, and you asked for ${cfg.workplace.join(' or ').toLowerCase()}`;

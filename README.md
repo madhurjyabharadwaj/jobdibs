@@ -110,6 +110,7 @@ Because nothing is set up yet, Claude interviews you first. Every answer changes
 | The roles you want (any title, like *UX Designer* or *Data Engineer*), and close titles you might miss | Which jobs are found |
 | Your level: junior, mid-level, senior, lead | Titles at other levels are left out |
 | Contracts: permanent, fixed-term, internship, apprenticeship, freelance | Other contracts are left out |
+| Only if you chose internships: the roles you'd take one in, and whether end-of-studies and 6-month ones come first | Which internships are found, and their order |
 | Places (*Berlin*, *Lisbon, Portugal*, *Netherlands*) and on-site, hybrid or remote | Where it looks, and which ways of working are kept |
 | Where you can work without a visa | Jobs elsewhere say they need a sponsor and score lower |
 | The languages you work in | Jobs that demand another language are filtered out |

@@ -25,6 +25,18 @@ test('settings: the page keeps what it does not send', () => {
   assert.equal(JSON.parse(readFileSync(join(process.env.JOBDIBS_ME, 'settings.json'), 'utf8')).currency, 'EUR');
 });
 
+test('settings: internship choices are saved, kept when not sent, and limited to your roles', () => {
+  const roles = ['UX Designer', 'UX Researcher'];
+  saveSettings({ ...base, roles });
+  assert.deepEqual([config().internshipRoles, config().endOfStudiesFirst], [[], false], 'off by default');
+  saveSettings({ ...base, roles, contracts: ['Internship'], internshipRoles: ['ux researcher', 'Chef'], endOfStudiesFirst: true });
+  assert.deepEqual([config().internshipRoles, config().endOfStudiesFirst], [['UX Researcher'], true]);
+  saveSettings({ ...base, roles });
+  assert.deepEqual([config().internshipRoles, config().endOfStudiesFirst], [['UX Researcher'], true]);
+  saveSettings(base);
+  assert.deepEqual(config().internshipRoles, [], 'a removed role goes from here too');
+});
+
 test('settings: clear messages for answers that cannot work', () => {
   assert.throws(() => saveSettings({ ...base, seniority: [] }), /at least one level/);
   assert.throws(() => saveSettings({ ...base, currency: 'EURO' }), /currency code/);

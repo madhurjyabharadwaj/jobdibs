@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { languageRequirement, yearsRequired, hiddenReason, jobKey, plainText } from '../lib/filter.mjs';
 import { placeOf, resolvePlace, countryCodes } from '../lib/places.mjs';
-import { roleOf as role, knownRoles, searchTerms, contractWanted } from '../lib/roles.mjs';
+import { roleOf as role, knownRoles, searchTerms, contractWanted, rolesFor } from '../lib/roles.mjs';
 import { fromWttj } from '../lib/sources.mjs';
 
 const roleOf = (t) => role(t, knownRoles());
@@ -23,10 +23,29 @@ test('roles: keeps the known roles', () => {
 
 test('roles: drops senior, internships, VIE, freelance and non-digital chef de produit', () => {
   for (const t of ['Senior Product Manager', 'Lead Product Owner', 'Head of Product Manager', 'Product Manager - Stage',
-    'Alternance - Product Owner', 'Data Analyst Intern', 'VIE Business Analyst', 'Product Marketing Manager',
+    'Alternance - Product Owner', 'Data Analyst Intern', 'VIE Business Analyst', 'Pflichtpraktikum Product Owner', 'Product Marketing Manager',
     'Chef de produit maquillage', 'Product Owner Freelance', 'Software Engineer', 'Responsable Technique – Data Products', 'Group Product Manager']) {
     assert.equal(roleOf(t), null, t);
   }
+});
+
+test('roles: internships come in when you ask for them', () => {
+  const withInternships = { seniority: ['Junior', 'Mid-level'], contracts: ['Permanent', 'Internship'] };
+  for (const t of ['Product Manager - Stage', 'Data Analyst Intern', 'Stage de fin d\'études - Product Owner (H/F)', 'Praktikum Product Manager (m/w/d)', 'Werkstudentin Data Analyst']) assert.ok(role(t, knownRoles(), withInternships), t);
+  assert.equal(role('Alternance - Product Owner', knownRoles(), withInternships), null);
+});
+
+test('roles: internships only for the roles you chose for them', () => {
+  const c = { roles: knownRoles(), internshipRoles: ['Product Manager', 'Product Owner'], seniority: ['Mid-level'], contracts: ['Permanent', 'Internship'] };
+  const roleIn = (title, contract) => role(title, rolesFor({ title, contract }, c), c);
+  assert.equal(roleIn('Stage - Product Manager'), 'Product Manager');
+  assert.equal(roleIn('Product Owner Intern'), 'Product Owner');
+  assert.equal(roleIn('Stage - Data Analyst'), null);
+  assert.equal(roleIn('Business Analyst', 'Internship'), null, 'the site says it is an internship');
+  assert.equal(roleIn('Data Analyst'), 'Data Analyst', 'full-time jobs keep every role');
+  assert.equal(role('Stage - Data Analyst', rolesFor({ title: 'Stage - Data Analyst' }, { ...c, internshipRoles: [] }), c), 'Data Analyst', 'none chosen means all');
+  const noInternships = { ...c, contracts: ['Permanent'], roles: ['Marketing Intern'] };
+  assert.equal(role('Marketing Intern', rolesFor({ title: 'Marketing Intern' }, noInternships), noInternships), 'Marketing Intern', 'the choice is ignored when internships are not wanted');
 });
 
 test('places: France only', () => {
@@ -63,6 +82,8 @@ test('hidden: experience and salary limits', () => {
   assert.match(hiddenReason({ salary: { min: 35000, max: 42000, currency: 'EUR' } }, cfg), /€42k/);
   assert.equal(hiddenReason({ years: 5, salary: { min: 40000, max: 50000, currency: 'EUR' } }, cfg), null);
   assert.equal(hiddenReason({ salary: { max: 400, currency: 'EUR' } }, cfg), null, 'day rate is not a yearly salary');
+  assert.equal(hiddenReason({ title: 'Stage - Product Manager', salary: { max: 18000, currency: 'EUR' } }, cfg), null, 'internships have no pay floor');
+  assert.equal(hiddenReason({ title: 'Data Analyst', contract: 'Internship', salary: { max: 18000, currency: 'EUR' } }, cfg), null);
 });
 
 test('the same job on two sites shares a key', () => {

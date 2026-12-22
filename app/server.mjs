@@ -25,10 +25,10 @@ let lastTry = load('state', {}).finishedAt ?? 0;
 const tick = () => { const cfg = config(); if (cfg.ready && lastTry < slots(cfg.checkAt).last) startScan(); };
 
 function view() {
-  const cfg = config(), { roles, seniority, contracts, places, workplace, workRights, languages, avoid, yearsOfExperience, fullTimeYears, maxYearsRequired, currency, salaryFloor, salaryTarget, checkAt } = cfg;
+  const cfg = config(), { roles, internshipRoles, endOfStudiesFirst, seniority, contracts, places, workplace, workRights, languages, avoid, yearsOfExperience, fullTimeYears, maxYearsRequired, currency, salaryFloor, salaryTarget, checkAt } = cfg;
   return {
     jobs: jobsView(cfg), ready: cfg.ready, knownRoles: knownRoles(), knownPlaces: knownPlaces(),
-    settings: { roles, seniority, contracts, places, workplace, workRights, languages, avoid, yearsOfExperience, fullTimeYears, maxYearsRequired, currency, salaryFloor, salaryTarget, checkAt },
+    settings: { roles, internshipRoles, endOfStudiesFirst, seniority, contracts, places, workplace, workRights, languages, avoid, yearsOfExperience, fullTimeYears, maxYearsRequired, currency, salaryFloor, salaryTarget, checkAt },
     state: load('state', null), scanning: !!scanning, lastError, nextCheck: slots(cfg.checkAt).next,
     dream: load('dream', []), watched: load('companies', []).map(({ name, url, error, addedBy }) => ({ name, url, error, yours: addedBy === 'you' })),
   };

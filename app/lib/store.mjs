@@ -21,7 +21,7 @@ export const load = (name, fallback) => read(file(name), fallback);
 export const save = (name, value) => write(file(name), value);
 
 const DEFAULTS = {
-  roles: [], seniority: ['Mid-level'], contracts: ['Permanent', 'Fixed-term'], places: [], workplace: WORKPLACES, workRights: [], languages: ['English'], avoid: [],
+  roles: [], internshipRoles: [], endOfStudiesFirst: false, seniority: ['Mid-level'], contracts: ['Permanent', 'Fixed-term'], places: [], workplace: WORKPLACES, workRights: [], languages: ['English'], avoid: [],
   yearsOfExperience: 3, fullTimeYears: 2, maxYearsRequired: 5, currency: 'EUR', salaryFloor: 0, salaryTarget: 0, checkAt: ['07:00', '19:00'], about: '',
 };
 /** App settings plus yours. `ready` is false until you've said which roles and places you want. */
@@ -51,6 +51,10 @@ export function saveSettings(input) {
   };
   if (!Intl.supportedValuesOf('currency').includes(next.currency)) throw new Error(`"${next.currency}" isn't a currency code. Use one like EUR, GBP or USD`);
   if ('about' in input) next.about = String(input.about).slice(0, 2000);
+  // Which of your roles you'd take an internship in. Empty means all of them.
+  const internships = ('internshipRoles' in input ? list('internshipRoles') : read(settingsFile, {}).internshipRoles ?? []).map((r) => r.toLowerCase());
+  next.internshipRoles = next.roles.filter((r) => internships.includes(r.toLowerCase()));
+  if ('endOfStudiesFirst' in input) next.endOfStudiesFirst = input.endOfStudiesFirst === true;
   if (!next.roles.length) throw new Error('Add at least one role');
   if (!next.places.length) throw new Error('Add at least one place');
   if (!next.checkAt.length || next.checkAt.some((t) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(t))) throw new Error('Add at least one check time, like 07:00');

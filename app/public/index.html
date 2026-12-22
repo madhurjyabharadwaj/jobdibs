@@ -81,6 +81,7 @@ h2{font-size:20px;font-weight:700;margin:30px 0 4px}
       <select id="role" aria-label="Role"></select>
       <select id="region" aria-label="Place"></select>
       <select id="age" aria-label="Posted"><option value="">Any date</option><option value="1">Last 24 hours</option><option value="3">Last 3 days</option><option value="7">Last 7 days</option></select>
+      <select id="kind" aria-label="Contract"><option value="">Jobs and internships</option><option value="job">Full-time jobs</option><option value="internship">Internships (stage)</option></select>
       <select id="sort" aria-label="Sort"><option value="">Best first</option><option value="score">Highest score</option><option value="new">Newest first</option><option value="place">Place, A to Z</option><option value="company">Company, A to Z</option></select>
     </div>
     <ol id="list"></ol><button id="more" hidden>Show more</button>
@@ -163,7 +164,13 @@ function row(j) {
 const byText = (k) => (a, b) => (!a[k] - !b[k]) || (a[k] ?? '').localeCompare(b[k] ?? '', 'fr', { sensitivity: 'base' }) || b.score - a.score;
 const SORTS = { score: (a, b) => b.score - a.score, new: (a, b) => (b.postedAt ?? 0) - (a.postedAt ?? 0) || b.score - a.score, place: byText('location'), company: byText('company') };
 function render() {
-  const count = (t) => t === 'settings' ? '' : t === 'companies' ? data.watched.length : data.jobs.filter((j) => j.tab === t).length;
+  options('role', 'All roles', data.settings.roles.map((r) => [r, r])); options('region', 'All places', data.settings.places.map((p, i, all) => [p, p === 'France' && all.some((x) => x === 'Paris region') ? 'Rest of France' : p]));
+  $('kind').hidden = !data.settings.contracts.includes('Internship'); if ($('kind').hidden) $('kind').value = '';
+  const q = $('q').value.trim().toLowerCase(), days = Number($('age').value);
+  const matching = data.jobs.filter((j) => (!q || `${j.title} ${j.company}`.toLowerCase().includes(q)) && (!$('role').value || j.role === $('role').value)
+    && (!$('region').value || j.place === $('region').value) && (!days || (j.postedAt && Date.now() - j.postedAt < days * DAY))
+    && (!$('kind').value || j.internship === ($('kind').value === 'internship')));
+  const count = (t) => t === 'settings' ? '' : t === 'companies' ? data.watched.length : matching.filter((j) => j.tab === t).length;
   $('tabs').replaceChildren(...TABS.map(([id, name]) => { const b = button(`${name} ${count(id)}`, () => { if (id !== 'settings') draft = null; tab = id; limit = 40; render(); }); b.setAttribute('aria-current', id === tab); return b; }));
   $('jobs').hidden = tab === 'companies' || tab === 'settings'; $('companies').hidden = tab !== 'companies'; $('settings').hidden = tab !== 'settings';
   const s = data.state;
@@ -180,10 +187,7 @@ function render() {
   document.title = fresh ? `(${fresh}) JobDibs` : 'JobDibs';
   if (tab === 'companies') return companies();
   if (tab === 'settings') return settings();
-  options('role', 'All roles', data.settings.roles.map((r) => [r, r])); options('region', 'All places', data.settings.places.map((p, i, all) => [p, p === 'France' && all.some((x) => x === 'Paris region') ? 'Rest of France' : p]));
-  const q = $('q').value.trim().toLowerCase(), days = Number($('age').value);
-  let jobs = data.jobs.filter((j) => j.tab === tab && (!q || `${j.title} ${j.company}`.toLowerCase().includes(q)) && (!$('role').value || j.role === $('role').value)
-    && (!$('region').value || j.place === $('region').value) && (!days || (j.postedAt && Date.now() - j.postedAt < days * DAY)));
+  const jobs = matching.filter((j) => j.tab === tab);
   if (tab !== 'open' && tab !== 'hidden') jobs.sort((a, b) => (b.decidedAt ?? 0) - (a.decidedAt ?? 0));
   if (SORTS[$('sort').value]) jobs.sort(SORTS[$('sort').value]);
   $('list').replaceChildren(...(jobs.length ? jobs.slice(0, limit).map(row) : [el('li', { className: 'empty', textContent: data.jobs.some((j) => j.tab === tab) ? 'No jobs match these filters.' : tab === 'prepare' ? 'Press Prepare application on a job and it appears here.' : 'Nothing here yet.' })]));
@@ -218,17 +222,24 @@ function settings() {
   for (const n of INPUTS) $(n).value = draft[n];
   lists();
 }
-function choice(key) {
-  const [title, help, options] = CHOICES[key];
+function choice(key, [title, help, options] = CHOICES[key]) {
   return el('fieldset', {}, el('legend', {}, el('h2', { textContent: title })), el('p', { className: 'meta', textContent: help }),
     el('div', { className: 'ticks' }, ...options.map((o) => {
       const box = el('input', { type: 'checkbox', checked: draft[key].includes(o) });
-      box.onchange = () => { draft[key] = options.filter((x) => (x === o ? box.checked : draft[key].includes(x))); };
+      box.onchange = () => { draft[key] = options.filter((x) => (x === o ? box.checked : draft[key].includes(x))); if (key === 'contracts') $('internships').hidden = !draft.contracts.includes('Internship'); };
       return el('label', { className: 'tick' }, box, o);
     })));
 }
+// Shown only when Internship is one of the chosen contracts.
+function internships() {
+  const box = el('input', { type: 'checkbox', checked: draft.endOfStudiesFirst });
+  box.onchange = () => { draft.endOfStudiesFirst = box.checked; };
+  return el('div', { id: 'internships', hidden: !draft.contracts.includes('Internship') },
+    choice('internshipRoles', ['Roles you’d take an internship in', 'Tick none to see internships in all your roles.', draft.roles]),
+    el('label', { className: 'tick' }, box, 'Put end-of-studies and 6-month internships first'));
+}
 function lists(focus) {
-  $('lists').replaceChildren(...ORDER.map((key) => CHOICES[key] ? choice(key) : LISTS.find((l) => l[0] === key)).map((x) => x instanceof Node ? x : list(...x)));
+  $('lists').replaceChildren(...ORDER.flatMap((key) => key === 'contracts' ? [choice(key), internships()] : CHOICES[key] ? [choice(key)] : [list(...LISTS.find((l) => l[0] === key))]));
   if (focus) $(focus).focus();
 }
 function list(key, title, help, hint, suggest) {
@@ -270,7 +281,7 @@ async function refresh() {
 }
 let timer; const refreshLater = () => { clearTimeout(timer); timer = setTimeout(refresh, data?.scanning ? 4000 : 60000); };
 
-for (const id of ['q', 'role', 'region', 'age', 'sort']) $(id).oninput = () => { limit = 40; render(); };
+for (const id of ['q', 'role', 'region', 'age', 'kind', 'sort']) $(id).oninput = () => { limit = 40; render(); };
 $('more').onclick = () => { limit += 40; render(); };
 $('scan').onclick = async () => { await post('scan'); refresh(); };
 $('notify').hidden = window.Notification?.permission !== 'default';

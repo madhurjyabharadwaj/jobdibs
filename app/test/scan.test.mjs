@@ -56,6 +56,18 @@ test('rank: a fresh job beats an equal older one, dream companies get a lift', (
   assert.ok(rank(paid(45000), cfg, now) < rank(paid(50000), cfg, now), 'pay under your goal moves down');
 });
 
+test('rank: internship pay is not held against it; hire-after internships come first, end-of-studies ones only if you ask', () => {
+  const first = { ...cfg, endOfStudiesFirst: true };
+  const intern = (text, salary) => ({ rule: { score: 4 }, postedAt: now - 5 * DAY, title: 'Stage - Product Manager', text, salary });
+  const plain = rank(intern('Rejoins notre équipe produit.'), cfg, now);
+  assert.equal(rank(intern('Rejoins notre équipe produit.', { max: 18000, currency: 'EUR' }), cfg, now), plain);
+  assert.equal(rank(intern('Stage de fin d\'études de 6 mois.'), cfg, now), plain, 'off by default');
+  assert.ok(rank(intern('Stage de fin d\'études de 6 mois.'), first, now) > plain);
+  assert.ok(rank(intern('Possibilité d\'embauche en CDI à l\'issue du stage.'), cfg, now) > plain);
+  assert.ok(rank(intern('A 6-month internship with a return offer.'), cfg, now) > rank(intern('A 6-month internship.'), cfg, now));
+  assert.equal(rank({ rule: { score: 4 }, postedAt: now - 5 * DAY, title: 'Product Manager', text: 'Stage de fin d\'études' }, first, now), rank({ rule: { score: 4 }, postedAt: now - 5 * DAY, title: 'Product Manager', text: '' }, first, now), 'only internships get the lift');
+});
+
 test('first guess: the CV decides, never the job title', () => {
   const cv = 'SQL, Power BI, A/B tests, funnel analysis', text = 'You know SQL, Power BI, A/B testing and funnels';
   const g = (o) => ruleScore(pm(o), cfg, cv).score;

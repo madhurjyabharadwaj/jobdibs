@@ -25,13 +25,20 @@ const LEVEL_WORDS = [
   ['Senior', /\b(senior|sr)\b/],
   ['Junior', /\b(junior|jr|graduate|entry level)\b/],
 ];
+const INTERNSHIP = /\b(intern|interns|internship|stage|stagiaire|working student|werkstudent(?:in)?|\w*praktik(?:um|ant|antin))\b/;
 const CONTRACT_WORDS = [
-  ['Internship', /\b(intern|interns|internship|stage|stagiaire|working student)\b/],
+  ['Internship', INTERNSHIP],
   ['Apprenticeship', /\b(alternance|alternant|alternante|apprenti|apprentie|apprentissage|apprenticeship|apprentice)\b/],
   ['Freelance', /\b(freelance|portage)\b/],
 ];
 const TRAPS = [/\bproduct marketing\b/];
 const levelsOf = (cfg) => cfg.seniority ?? ['Mid-level'], contractsOf = (cfg) => cfg.contracts ?? ['Permanent', 'Fixed-term'];
+
+/** Whether a job is an internship, from the contract the site gives or its title. */
+export const isInternship = (job) => job.contract === 'Internship' || INTERNSHIP.test(fold(job.title)) || /\bVIE\b|\bV\.I\.E/.test(job.title ?? '');
+
+/** The roles a job can count as. If you want internships, they count only for the roles you chose for them, when you chose any. */
+export const rolesFor = (job, cfg) => (contractsOf(cfg).includes('Internship') && cfg.internshipRoles?.length && isInternship(job) ? cfg.roles.filter((r) => cfg.internshipRoles.includes(r)) : cfg.roles);
 
 /** Whether a job's contract, when the site says it, is one you want. */
 export function contractWanted(contract, cfg) {

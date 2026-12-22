@@ -5,7 +5,7 @@ import { config, load, save, readCv } from './lib/store.mjs';
 import { searchWttj, readBoard, employerLink, boardFromUrl, findBoard, smartRecruitersText, inBatches } from './lib/sources.mjs';
 import { syncTracker } from './lib/tracker.mjs';
 import { hiddenReason, jobKey, companyKey, fold, yearsRequired } from './lib/filter.mjs';
-import { roleOf, contractWanted } from './lib/roles.mjs';
+import { roleOf, rolesFor, contractWanted } from './lib/roles.mjs';
 import { placeOf } from './lib/places.mjs';
 import { ruleScore, aiScore, rank } from './lib/score.mjs';
 
@@ -16,7 +16,7 @@ const idOf = (key) => createHash('sha1').update(key).digest('hex').slice(0, 12);
 export function merge(store, found, cfg, now = Date.now()) {
   let added = 0;
   for (const f of found) {
-    if (!roleOf(f.title, cfg.roles, cfg) || !contractWanted(f.contract, cfg) || !placeOf(f.location, cfg.places)) continue;
+    if (!roleOf(f.title, rolesFor(f, cfg), cfg) || !contractWanted(f.contract, cfg) || !placeOf(f.location, cfg.places)) continue;
     const id = idOf(jobKey(f));
     const old = store[id];
     if (!old && f.postedAt && now - f.postedAt > cfg.maxAgeDays * DAY) continue;
@@ -41,7 +41,7 @@ export function merge(store, found, cfg, now = Date.now()) {
 export function classify(store, cfg) {
   for (const job of Object.values(store)) {
     const place = placeOf(job.location, cfg.places);
-    Object.assign(job, { role: contractWanted(job.contract, cfg) ? roleOf(job.title, cfg.roles, cfg) : null, place: place?.label ?? null, country: place?.country ?? null });
+    Object.assign(job, { role: contractWanted(job.contract, cfg) ? roleOf(job.title, rolesFor(job, cfg), cfg) : null, place: place?.label ?? null, country: place?.country ?? null });
     job.off = !job.pasted && (!job.role || !job.place);
   }
 }

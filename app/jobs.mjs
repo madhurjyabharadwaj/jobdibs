@@ -49,7 +49,7 @@ const commands = {
   settings() {
     saveSettings(JSON.parse(readFileSync(args[0], 'utf8')));
     const c = config();
-    console.log(`Saved. Looking for ${c.roles.join(', ')} (${c.seniority.join(', ')}; ${c.contracts.join(', ')}) in ${c.places.join(', ')} (${c.workplace.join(', ')}).`);
+    console.log(`Saved. Looking for ${c.roles.join(', ')} (${c.seniority.join(', ')}; ${c.contracts.join(', ')}) in ${c.places.join(', ')} (${c.workplace.join(', ')}).${c.contracts.includes('Internship') ? ` Internships: ${c.internshipRoles.join(', ') || 'all these roles'}${c.endOfStudiesFirst ? ', end-of-studies and 6-month ones first' : ''}.` : ''}`);
   },
   async dream() {
     if (!args[0]) fail('Usage: dream "<company>" [careers page or job link]');
