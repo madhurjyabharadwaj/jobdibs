@@ -76,20 +76,21 @@ test('first guess: the CV decides, never the job title', () => {
   assert.ok(g({ text, years: 2 }) > g({ text, years: 3 }) && g({ text, years: 3 }) > g({ text, years: 5 }));
 });
 
-test('total: one weak mark holds the score down, and a visa lowers it', () => {
-  const t = (work, requirements, level, country = 'FR') => total({ work, requirements, level }, { country }, cfg);
+test('total: one weak mark holds the score down, and direction counts', () => {
+  const t = (work, requirements, level, direction) => total({ work, requirements, level, direction });
   assert.equal(t(5, 5, 5), 5);
   assert.equal(t(5, 5, 2), 3, 'too junior');
   assert.equal(t(5, 1.5, 5), 2.5, 'too many requirements missing');
   assert.ok(t(4, 4, 4.5) > t(4, 3, 2.5), 'a close analyst job beats a product job out of reach');
-  assert.equal(t(4, 4, 4, 'GB'), 3.2);
+  assert.equal(t(4, 4, 4), 4, 'older scores have no direction mark');
+  assert.deepEqual([t(4, 4, 4, 5), t(4, 4, 4, 1)], [4.3, 3.3]);
 });
 
 test('AI score: applies answers, ignores unknown ids, stops at the first error', async () => {
   const c = { ...cfg, cvPath: 'package.json', ai: { batchSize: 1, model: 'x' } };
   const jobs = [{ id: 'a', title: 't' }, { id: 'b', title: 't' }];
   let calls = 0;
-  const ok = await aiScore(jobs, c, async () => { calls++; return { results: [{ id: calls === 1 ? 'a' : 'zz', work: 9, requirements: 4, level: 4, match: 'm', gap: 'g', languageRequired: 'French' }] }; });
+  const ok = await aiScore(jobs, c, async () => { calls++; return { results: [{ id: calls === 1 ? 'a' : 'zz', work: 9, requirements: 4, level: 4, direction: 4, match: 'm', gap: 'g', languageRequired: 'French' }] }; });
   assert.equal(ok.scored, 1); assert.equal(jobs[0].ai.work, 5); assert.ok(jobs[0].hidden); assert.equal(jobs[1].ai, undefined);
   calls = 0;
   const bad = await aiScore(jobs, c, async () => { calls++; throw new Error('login expired'); });
@@ -106,14 +107,14 @@ test('settings: a removed place hides its jobs and adding it back returns them',
   classify(s, both); assert.equal(job.off, false);
 });
 
-test('rule score: a job abroad says it needs a visa sponsor', () => {
-  const r = ruleScore(pm({ role: 'Product Manager', place: 'London', country: 'GB' }), cfg);
-  assert.match(r.reason, /visa sponsor for United Kingdom/);
+test('rule score: needing a visa changes nothing', () => {
+  const abroad = { ...cfg, workCountries: ['FR'] }, r = (country) => ruleScore(pm({ role: 'Product Manager', country }), abroad);
+  assert.deepEqual(r('GB'), r('FR'));
 });
 
-test('an answer without all three marks is thrown away', () => {
-  assert.equal(cleanScore({ work: 4, requirements: 4, match: 'm', gap: 'g' }), null);
-  assert.equal(cleanScore({ work: 4, requirements: 4, level: 'high', match: 'm', gap: 'g' }), null);
+test('an answer without all four marks is thrown away', () => {
+  assert.equal(cleanScore({ work: 4, requirements: 4, level: 4, match: 'm', gap: 'g' }), null);
+  assert.equal(cleanScore({ work: 4, requirements: 4, level: 'high', direction: 4, match: 'm', gap: 'g' }), null);
 });
 
 test('Google career pages are recognised', () => {

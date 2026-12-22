@@ -15,7 +15,7 @@ export function jobsView(cfg, now = Date.now()) {
       id: j.id, tab, title: j.title, company: j.company, location: j.location, place: j.place, role: j.role,
       contract: j.contract, internship: isInternship(j), remote: j.remote, salary: j.salary, postedAt: j.postedAt, firstSeen: j.firstSeen, closed: !!j.closed,
       url: j.links['Career page'] ?? j.links.Employer ?? j.links['Welcome to the Jungle'] ?? j.links['Pasted link'],
-      score: scoreOf(j, cfg), reason: j.rule.reason, ai: j.ai ?? null, byAi: !!j.ai, hidden: j.hidden,
+      score: scoreOf(j), reason: j.rule.reason, ai: j.ai ?? null, byAi: !!j.ai, hidden: j.hidden,
       dream: !!j.dream, note: j.note, rank: rank(j, cfg, now), decidedAt: decisions[j.id]?.at ?? j.appliedAt ?? null,
     }];
   }).sort((a, b) => b.rank - a.rank);

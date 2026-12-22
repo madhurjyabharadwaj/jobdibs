@@ -10,7 +10,7 @@ Run commands from the folder that holds `app` and `me`. `node app/jobs.mjs` list
 ## "Let's start today"
 1. Open the page: in the desktop app start the `jobdibs` server from `.claude/launch.json`; in a terminal run `node app/server.mjs --open` in the background. If it says it's already running, that's fine.
 2. `node app/jobs.mjs check`. It looks for new jobs if a check is due, and can take half a minute.
-3. `node app/jobs.mjs toscore 15`. It prints a scoring guide, then postings. The score is the chance of an interview, so judge only what `me/cv.md` proves and follow the guide strictly. Cover different roles (`toscore 8 "Data Analyst"`), not only the first. Then write the scores as a JSON list to `me/data/to-save.json`, then run `node app/jobs.mjs score me/data/to-save.json`. If nothing needs scoring, skip this.
+3. `node app/jobs.mjs toscore 15`. It prints a scoring guide, then postings. The score is how well they and the job fit. Judge work, requirements and level only on what `me/cv.md` proves, and direction on what they want next. Never count visas or places. Follow the guide strictly. Cover different roles (`toscore 8 "Data Analyst"`), not only the first. Then write the scores as a JSON list to `me/data/to-save.json`, then run `node app/jobs.mjs score me/data/to-save.json`. If nothing needs scoring, skip this.
 4. `node app/jobs.mjs list 8`, then show the best ones: score, title, company, place, how long ago it was posted, what speaks for them and what speaks against. Say which are first guesses nobody has read yet. Say what's still waiting in `list prepare`. Also raise any recheck date in `me/profile.md` that has passed.
 5. Ask which ones to prepare today. They can click "Prepare application" on the page or tell you.
 
@@ -24,7 +24,7 @@ Everything JobDibs does comes from these answers, so take the time. Ask a few qu
 2. **Level:** Junior, Mid-level, Senior, Lead, one or more. A title with no level in it counts as mid-level, so most people want Mid-level plus their own level.
 3. **Contracts:** Permanent, Fixed-term, Internship, Apprenticeship, Freelance. Only if they choose Internship, also ask which of their roles they'd take an internship in (`internshipRoles`; empty means all of them), and whether end-of-studies and 6-month internships should come first (`endOfStudiesFirst`, off unless they want it).
 4. **Places:** cities or countries, and the **way of working:** On-site, Hybrid, Remote. Remote jobs still need a place: the countries they can be employed in.
-5. **Work rights:** the countries where they can work without a visa ("EU" covers the EU). Jobs elsewhere say they need a sponsor and score lower.
+5. **Work rights:** the countries where they can work without a visa ("EU" covers the EU). This never changes a score: jobs elsewhere are only filtered out when the posting refuses to sponsor.
 6. **Languages** they can work in. Jobs that demand another language fluently are filtered out.
 7. **Experience:** total years, and how many were full-time. Internships and apprenticeships count about half. Then the most years a job may ask for before it's hidden (suggest their years plus two).
 8. **Pay:** the currency, the lowest yearly pay they'd take, and what they're aiming for. Lower pay is filtered out; pay under the aim moves down the list.
@@ -38,7 +38,7 @@ Write the answers to `me/data/answers.json` using the names of `DEFAULTS` in `ap
 
 ### Round 2: so applications sound like them
 Offer it once they've seen their first jobs. If it hasn't happened, do it before their first pack (or make the pack with what you have, if they'd rather). Save it to `me/profile.md`, under these headings:
-- **What they want next:** the kind of team, company size, industry and mission they're after, and why. Use it when you present jobs; it never changes the score.
+- **What they want next:** the kind of team, company size, industry and mission they're after, and why. Also save it in one or two sentences as `direction` in `me/settings.json`: the scorer marks each job against it.
 - **Story and strengths:** what they're proudest of, and what to lead with for each kind of role they want. Check every claim against `me/cv.md`.
 - **Links** to include: portfolio, GitHub, LinkedIn, personal site.
 - **Form facts:** notice period or earliest start date, how to word their right to work, whether they'd relocate, and how to answer pay questions. Facts they'd rather give themselves stay **NEEDS YOU**.
@@ -61,7 +61,7 @@ A link from anywhere (LinkedIn, a friend, a company site), with or without "make
 2. If `me/past-applications.md` shows they applied to this company before, say so.
 3. Write `{ title, company, location, url, text, postedAt }` to `me/data/pasted.json` and run `node app/jobs.mjs add me/data/pasted.json`. It joins the list whatever the settings say, and prints its id.
 4. Score it with the guide that `node app/jobs.mjs toscore 1` prints, and save that one score with `score`.
-5. Give the verdict: the score, what speaks for and against, and anything that rules it out (a visa they won't sponsor, a language, the years asked for).
+5. Give the verdict: the score, what speaks for and against, and anything that rules it out (a posting that refuses to sponsor a visa, a language, the years asked for).
 6. If they asked for a pack, or say yes now: `node app/jobs.mjs mark <id> prepare`, then follow the next section.
 
 ## Preparing applications

@@ -135,7 +135,7 @@ const button = (text, onclick, cls = '') => el('button', { textContent: text, on
 
 const verdict = (a) => el('div', { className: 'why' },
   el('p', { className: 'why' }, el('b', { textContent: 'For you: ' }), a.match), el('p', { className: 'why' }, el('b', { textContent: 'Against you: ' }), a.gap),
-  el('p', { className: 'meta', textContent: `Work you've done ${a.work.toFixed(1)} · Requirements met ${a.requirements.toFixed(1)} · Level ${a.level.toFixed(1)}` }));
+  el('p', { className: 'meta', textContent: `Work you've done ${a.work.toFixed(1)} · Requirements met ${a.requirements.toFixed(1)} · Level ${a.level.toFixed(1)}${a.direction ? ` · Your direction ${a.direction.toFixed(1)}` : ''}` }));
 
 function row(j) {
   const fresh = j.postedAt && Date.now() - j.postedAt < DAY, isNew = j.firstSeen > lastVisit;
@@ -152,7 +152,7 @@ function row(j) {
     el('p', { textContent: 'In the Claude app, open your JobDibs folder and paste this request. Claude writes your one-page CV, answers and cover letter. You review and submit.' }),
     button('Copy request', async (e) => { await navigator.clipboard.writeText(`Prepare my application for ${j.title} at ${j.company} (job ${j.id}).`); e.target.textContent = 'Copied'; }));
   return el('li', { className: 'job' },
-    el('span', { className: 'score', textContent: j.score.toFixed(1), title: `Chance of an interview, out of 5. ${j.byAi ? 'Claude read the posting against your CV.' : 'First guess from comparing words with your CV.'}` }),
+    el('span', { className: 'score', textContent: j.score.toFixed(1), title: `How well you and this job fit, out of 5. ${j.byAi ? 'Claude read the posting against your CV.' : 'First guess from comparing words with your CV.'}` }),
     el('div', {}, link(j.url, j.title), j.dream && el('span', { className: 'meta', textContent: ' · Dream company' }), meta,
       j.tab === 'hidden' ? el('p', { className: 'why', textContent: j.hidden }) : j.ai ? verdict(j.ai) : el('p', { className: 'why' }, j.reason, el('span', { className: 'meta', textContent: ' · First guess, not read yet' })),
       j.note && el('p', { className: 'note', textContent: j.note }),
@@ -179,7 +179,7 @@ function render() {
   const aiOff = s?.ai.enabled && s.ai.error;
   $('ai').hidden = !aiOff;
   if (aiOff) /auth|login|log in/i.test(s.ai.error)
-    ? $('ai').replaceChildren('Scores show your chance of an interview. Most are first guesses until Claude reads the posting. For that, say "let\'s start today" in your JobDibs folder in the Claude app. To have it happen on its own, run ', el('code', { textContent: 'claude auth login' }), ' once in a terminal.')
+    ? $('ai').replaceChildren('Scores show how well you and a job fit. Most are first guesses until Claude reads the posting. For that, say "let\'s start today" in your JobDibs folder in the Claude app. To have it happen on its own, run ', el('code', { textContent: 'claude auth login' }), ' once in a terminal.')
     : $('ai').replaceChildren(`Claude could not score the new jobs, so they use simple rules. ${s.ai.error}`);
   const trouble = [data.lastError, ...(s?.problems ?? [])].filter(Boolean);
   $('problem').hidden = !trouble.length; $('problem').textContent = `The last check was incomplete. ${trouble.join('. ')}`;
@@ -201,9 +201,9 @@ function options(id, all, items) {
 }
 
 const LISTS = [
-  ['roles', 'Roles', 'Which jobs to look for. Any job title works, and the title never changes the score.', 'Add a role, like Growth Product Manager', () => data.knownRoles],
+  ['roles', 'Roles', 'Which jobs to look for. Any job title works.', 'Add a role, like Growth Product Manager', () => data.knownRoles],
   ['places', 'Places', 'A city or a whole country. For a city that isn\'t suggested, add its country, like Ghent, Belgium.', 'Add a place, like Amsterdam', () => data.knownPlaces],
-  ['workRights', 'Countries where you can work without a visa', 'Jobs elsewhere score lower and say they need a visa sponsor. Jobs that refuse to sponsor are filtered out.', 'Add a country, or EU', () => []],
+  ['workRights', 'Countries where you can work without a visa', 'This never changes a score. Jobs elsewhere are only filtered out when the posting refuses to sponsor a visa.', 'Add a country, or EU', () => []],
   ['languages', 'Languages you speak fluently', 'Jobs that demand another language fluently are filtered out.', 'Add a language', () => []],
   ['avoid', 'Industries and companies to avoid', 'Jobs at these companies, or that mention these words, are filtered out with the reason.', 'Add one, like gambling', () => []],
   ['checkAt', 'Check times', 'If the computer is off at that time, the check runs when JobDibs is next open.', 'Add a time, like 07:00', () => []],

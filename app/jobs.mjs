@@ -11,7 +11,7 @@ const api = async (path, init) => (await fetch(`${origin}/api/${path}`, { ...ini
 const day = (t) => (t ? new Date(t).toLocaleDateString('en-CA') : 'unknown');
 const byId = (id) => load('jobs', {})[id] ?? fail(`No job with id ${id}`);
 const fail = (m) => { console.error(m); process.exit(1); };
-const line = (j) => `${j.id}  ${j.score.toFixed(1)}${j.byAi ? ` (work ${j.ai.work}, requirements ${j.ai.requirements}, level ${j.ai.level})` : ' (first guess)'}  ${j.title} | ${j.company} | ${j.place ?? j.location} | posted ${day(j.postedAt)}${j.dream ? ' | dream company' : ''}\n    ${j.hidden && j.tab === 'hidden' ? j.hidden : j.ai ? `For you: ${j.ai.match} Against: ${j.ai.gap}` : j.reason}${j.note ? ` | ${j.note}` : ''}\n    ${j.url}`;
+const line = (j) => `${j.id}  ${j.score.toFixed(1)}${j.byAi ? ` (work ${j.ai.work}, requirements ${j.ai.requirements}, level ${j.ai.level}, direction ${j.ai.direction ?? 'not marked'})` : ' (first guess)'}  ${j.title} | ${j.company} | ${j.place ?? j.location} | posted ${day(j.postedAt)}${j.dream ? ' | dream company' : ''}\n    ${j.hidden && j.tab === 'hidden' ? j.hidden : j.ai ? `For you: ${j.ai.match} Against: ${j.ai.gap}` : j.reason}${j.note ? ` | ${j.note}` : ''}\n    ${j.url}`;
 
 const commands = {
   async check() {
@@ -76,7 +76,7 @@ if (!Object.hasOwn(commands, command ?? '')) {
 list [tab] [n]         best jobs first; tab is open, prepare, applied, skipped or hidden
 read <id>              everything known about one job
 toscore [n] [role]     scoring guide and the jobs Claude hasn't scored
-score <file.json>      save scores: [{ id, work, requirements, level, match, gap, languageRequired }]
+score <file.json>      save scores: [{ id, work, requirements, level, direction, match, gap, languageRequired }]
 settings <file.json>   save the setup answers, checked like the Settings page
 dream "<company>" [url] lift a company's jobs and watch its careers page
 add <file.json>        a job from a pasted link: { title, company, location, url, text, postedAt }

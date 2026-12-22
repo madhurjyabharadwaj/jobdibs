@@ -9,13 +9,14 @@ const { saveSettings, config } = await import('../lib/store.mjs');
 const base = { roles: ['UX Designer'], places: ['Berlin'], checkAt: ['08:00'], yearsOfExperience: 6, fullTimeYears: 6, maxYearsRequired: 8, salaryFloor: 60000, salaryTarget: 70000 };
 
 test('settings: new answers are saved, and what is left out keeps its default', () => {
-  saveSettings({ ...base, seniority: ['Senior', 'Lead', 'Nonsense'], workplace: ['Remote'], avoid: ['gambling'], currency: 'usd', about: 'Moving from agency to product.' });
+  saveSettings({ ...base, seniority: ['Senior', 'Lead', 'Nonsense'], workplace: ['Remote'], avoid: ['gambling'], currency: 'usd', about: 'Moving from agency to product.', direction: 'Design tools.' });
   const c = config();
   assert.deepEqual(c.seniority, ['Senior', 'Lead']);
   assert.deepEqual(c.contracts, ['Permanent', 'Fixed-term']);
   assert.deepEqual(c.workplace, ['Remote']);
   assert.equal(c.currency, 'USD');
   assert.equal(c.about, 'Moving from agency to product.');
+  assert.equal(c.direction, 'Design tools.');
   assert.equal(c.places[0], 'Berlin');
 });
 
