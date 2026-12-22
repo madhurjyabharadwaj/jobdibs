@@ -1,10 +1,10 @@
 # JobDibs
 
-**See new jobs first, ranked by your real chance of an interview. Then get a ready application pack.**
+**See new jobs first, ranked by how well they fit you. Then get a ready application pack.**
 
 **Website:** https://madhurjyabharadwaj.github.io/jobdibs/
 
-Job alerts send you every posting with the right title, often days late. JobDibs checks job sites and company careers pages twice a day, reads each new posting against your CV, and puts the jobs you can actually get at the top, freshest first. When one looks right, Claude prepares your application. You read it, fix what you want, and press Submit yourself.
+Job alerts send you every posting with the right title, often days late. JobDibs checks job sites and company careers pages twice a day, reads each new posting against your CV and what you want next, and puts the jobs that fit you best at the top, freshest first. When one looks right, Claude prepares your application. You read it, fix what you want, and press Submit yourself.
 
 It runs on your own computer, for any role and any place you choose.
 
@@ -32,9 +32,9 @@ It runs on your own computer, for any role and any place you choose.
 | | |
 |---|---|
 | **Finds new jobs early** | Checks twice a day (07:00 and 19:00 by default) and shows how long ago each job was posted. |
-| **Looks in more places** | Welcome to the Jungle in the countries you pick, plus company careers pages on Ashby, Greenhouse, Lever, Workable, SmartRecruiters, Teamtailor, Recruitee, Personio, Workday and Google. Add any company yourself. |
+| **Looks in more places** | Welcome to the Jungle in the countries you pick, plus company careers pages on Ashby, Greenhouse, Lever, Workable, SmartRecruiters, Teamtailor, Recruitee, Personio and Workday, plus Google, Amazon and Bending Spoons. Add any company yourself. |
 | **Learns new companies** | When a job links to the employer's own careers page, that page is watched from then on. |
-| **Scores your chances** | Each job is read against your CV: the work you've done, the requirements you meet, and your level. The job title never counts. |
+| **Scores the fit** | Each job is read against your CV (the work you've done, the requirements you meet, your level) and against what you want next. Needing a visa never lowers a score. |
 | **Sets the impossible aside** | Jobs that need a visa sponsor they refuse, a language you don't speak, far more years than you have, or pay under your floor go to *Filtered out*, each with its reason. |
 | **Prepares the application** | A one-page CV in your own Word design, answers to every form question, a cover letter when asked, and people worth writing to. |
 | **Takes any link** | Paste a job you found anywhere and it checks whether it's still open, scores it, and prepares it if you want. |
@@ -112,7 +112,7 @@ Because nothing is set up yet, Claude interviews you first. Every answer changes
 | Contracts: permanent, fixed-term, internship, apprenticeship, freelance | Other contracts are left out |
 | Only if you chose internships: the roles you'd take one in, and whether end-of-studies and 6-month ones come first | Which internships are found, and their order |
 | Places (*Berlin*, *Lisbon, Portugal*, *Netherlands*) and on-site, hybrid or remote | Where it looks, and which ways of working are kept |
-| Where you can work without a visa | Jobs elsewhere say they need a sponsor and score lower |
+| Where you can work without a visa | Never the score. Jobs elsewhere are filtered out only if the posting refuses to sponsor a visa |
 | The languages you work in | Jobs that demand another language are filtered out |
 | Your years of experience, and how many were full-time | Your level in the score, and jobs asking for far more are filtered out |
 | Your currency, lowest pay and target pay | Lower pay is filtered out; pay under your target moves down |
@@ -125,7 +125,7 @@ Then it asks for your recent CVs (drag the files into the chat) and merges them 
 
 Your answers go into a `me` folder next to `app`. Then JobDibs runs its first check, scores the jobs and shows you the best ones.
 
-**Round 2: so applications sound like you.** After your first jobs, and before your first application pack, Claude offers a second round: what you want next, what to lead with, links to include, facts forms ask for (notice period, right to work), your tone, past applications you liked, where you've already applied, and whether to write to people at the company.
+**Round 2: so applications sound like you.** After your first jobs, and before your first application pack, Claude offers a second round: what you want next (it counts in the score), what to lead with, links to include, facts forms ask for (notice period, right to work), your tone, past applications you liked, where you've already applied, and whether to write to people at the company.
 
 Change any answer later on the page's **Settings** tab, or tell Claude: *"let's update my setup"*.
 
@@ -178,7 +178,7 @@ The job joins your list even if it's outside your usual roles or places, so you 
 
 | Tab | What's there |
 |---|---|
-| **Open** | New matches, best chance first. Fresh ones are marked *New*. Each has *Prepare application* and *Skip*. |
+| **Open** | New matches, best fit first. Fresh ones are marked *New*. Each has *Prepare application* and *Skip*. |
 | **To prepare** | Jobs you picked. Claude makes a pack for each one, then you mark it *I applied*. |
 | **Applied** | Your applications, newest first. |
 | **Skipped** | Jobs you passed on. *Move back* undoes it. |
@@ -188,18 +188,19 @@ The job joins your list even if it's outside your usual roles or places, so you 
 
 ## How the score works
 
-The score is your chance of getting an interview, not how much you'd like the job.
+The score, from 1 to 5, is how well you and the job fit: your experience against the posting, and the job against where you want to go.
 
 1. **A first guess** as soon as a job is found, by comparing the posting's skills with your CV.
-2. **Claude's reading**, with three marks out of 5:
+2. **Claude's reading**, with four marks out of 5:
    - **Work:** have you done this kind of work?
    - **Requirements:** do you meet what they ask for?
    - **Level:** is the seniority right for your years?
+   - **Direction:** does the job take you towards what you want next? Until you've said what that is, your list of roles is used.
 
-   One weak mark holds the whole score down.
-3. **Then the order:** fresher jobs and your dream companies move up. A job that needs a visa sponsor moves down.
+   The first three make up three quarters of the score, and direction the last quarter. A weak mark for requirements or level holds the whole score down.
+3. **Then the order:** fresher jobs and your dream companies move up.
 
-The job title alone never raises or lowers a score.
+Needing a visa never changes a score, and neither does where the job is.
 
 ## What's in an application pack
 
